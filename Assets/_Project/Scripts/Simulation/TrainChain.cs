@@ -1,9 +1,12 @@
+using System.Collections.Generic;
 using Game.Collections;
 
 namespace Game.Simulation
 {
     public sealed class TrainChain
     {
+        private static readonly IComparer<WagonState> HeaviestFirst = new WeightComparer();
+
         private readonly DoublyLinkedList<WagonState> _wagons;
 
         public TrainChain() : this(new DoublyLinkedList<WagonState>()) { }
@@ -24,10 +27,22 @@ namespace Game.Simulation
 
         public void Reverse() => _wagons.Reverse();
 
+        public void AutoArrange()
+        {
+            DoublyLinkedList<WagonState> wagonsBehindLocomotive = _wagons.SplitAfter(_wagons.Head);
+            wagonsBehindLocomotive.MergeSort(HeaviestFirst);
+            _wagons.Concat(wagonsBehindLocomotive);
+        }
+
         public void Follow(float spacing)
         {
             for (DLNode<WagonState> node = _wagons.Head.Next; node != null; node = node.Next)
                 node.Value.Distance = node.Prev.Value.Distance - spacing;
+        }
+
+        private sealed class WeightComparer : IComparer<WagonState>
+        {
+            public int Compare(WagonState a, WagonState b) => b.Weight.CompareTo(a.Weight);
         }
     }
 }
