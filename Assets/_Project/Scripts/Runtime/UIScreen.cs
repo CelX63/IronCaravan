@@ -12,6 +12,8 @@ namespace Game.Runtime
 
         [SerializeField] private RectTransform panel;
         [SerializeField] private Selectable firstSelected;
+        [SerializeField] private Selectable fallbackSelected;
+        [SerializeField] private bool hidesWhenCovered;
 
         [Header("Motion")]
         [SerializeField, Min(0f)] private float slideDistance = 48f;
@@ -49,7 +51,7 @@ namespace Game.Runtime
         {
             _group.alpha = 1f;
             StartMotion(true);
-            Select(firstSelected.gameObject);
+            Select(FirstUsable().gameObject);
         }
 
         public void Close()
@@ -61,10 +63,28 @@ namespace Game.Runtime
         public void Suspend()
         {
             GameObject selected = EventSystem.current.currentSelectedGameObject;
-            _lastSelected = selected != null ? selected : firstSelected.gameObject;
+            _lastSelected = selected != null ? selected : FirstUsable().gameObject;
+            if (hidesWhenCovered)
+                SetCovered(true);
         }
 
-        public void Resume() => Select(_lastSelected);
+        public void Resume()
+        {
+            if (hidesWhenCovered)
+                SetCovered(false);
+            Select(_lastSelected);
+        }
+
+        private Selectable FirstUsable() => firstSelected.IsInteractable() ? firstSelected : fallbackSelected;
+
+        private void SetCovered(bool isCovered)
+        {
+            _visibility = 1f;
+            PlacePanel();
+            enabled = false;
+            _group.alpha = isCovered ? 0f : 1f;
+            _group.blocksRaycasts = !isCovered;
+        }
 
         private void StartMotion(bool isOpen)
         {

@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -12,11 +13,15 @@ namespace Game.Runtime
         [SerializeField] private Image focusFrame;
         [SerializeField] private Image arrow;
         [SerializeField] private RectTransform content;
+        [SerializeField] private TMP_Text label;
 
         [Header("Looks")]
         [SerializeField] private Sprite normalSprite;
         [SerializeField] private Sprite hoverSprite;
         [SerializeField] private Sprite pressedSprite;
+        [SerializeField] private Sprite disabledSprite;
+        [SerializeField] private Color labelColor = Color.white;
+        [SerializeField] private Color disabledLabelColor = Color.gray;
         [SerializeField, Min(0f)] private float pressDepth = 3f;
 
         private AudioSource _tick;
@@ -55,20 +60,43 @@ namespace Game.Runtime
             base.OnPointerExit(eventData);
         }
 
+        public override Selectable FindSelectableOnUp()
+        {
+            Selectable next = base.FindSelectableOnUp();
+            return IsBlocked(next) ? next.FindSelectableOnUp() : next;
+        }
+
+        public override Selectable FindSelectableOnDown()
+        {
+            Selectable next = base.FindSelectableOnDown();
+            return IsBlocked(next) ? next.FindSelectableOnDown() : next;
+        }
+
+        public override Selectable FindSelectableOnRight()
+        {
+            Selectable next = base.FindSelectableOnRight();
+            return IsBlocked(next) ? next.FindSelectableOnDown() : next;
+        }
+
         protected override void DoStateTransition(SelectionState state, bool instant)
         {
             base.DoStateTransition(state, instant);
             if (!gameObject.activeInHierarchy)
                 return;
+            bool isDisabled = state == SelectionState.Disabled;
             bool isPressed = state == SelectionState.Pressed;
             bool isSelected = state == SelectionState.Selected;
             bool isHovered = isSelected && _isPointerInside;
 
-            face.sprite = isPressed ? pressedSprite : isHovered ? hoverSprite : normalSprite;
+            face.sprite = isDisabled ? disabledSprite : isPressed ? pressedSprite : isHovered ? hoverSprite : normalSprite;
+            face.raycastTarget = !isDisabled;
+            label.color = isDisabled ? disabledLabelColor : labelColor;
             focusFrame.enabled = isSelected && !isHovered;
             arrow.enabled = isSelected;
             content.anchoredPosition = isPressed ? Vector2.down * pressDepth : Vector2.zero;
         }
+
+        private static bool IsBlocked(Selectable next) => next != null && !next.IsInteractable();
 
         private void PlayTick() => _tick.Play();
     }

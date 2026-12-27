@@ -187,6 +187,79 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dab5c7d4c32e743048dfca98e2d5914f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Splines::UnityEngine.Splines.SplineContainer
+--- !u!1001 &105317911
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 827040692884895876, guid: 6609e144cd888de40be9a0a4f9f52023, type: 3}
+      propertyPath: m_Name
+      value: MarketMenu
+      objectReference: {fileID: 0}
+    - target: {fileID: 5832232163919134680, guid: 6609e144cd888de40be9a0a4f9f52023, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5832232163919134680, guid: 6609e144cd888de40be9a0a4f9f52023, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5832232163919134680, guid: 6609e144cd888de40be9a0a4f9f52023, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5832232163919134680, guid: 6609e144cd888de40be9a0a4f9f52023, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5832232163919134680, guid: 6609e144cd888de40be9a0a4f9f52023, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5832232163919134680, guid: 6609e144cd888de40be9a0a4f9f52023, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5832232163919134680, guid: 6609e144cd888de40be9a0a4f9f52023, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5832232163919134680, guid: 6609e144cd888de40be9a0a4f9f52023, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5832232163919134680, guid: 6609e144cd888de40be9a0a4f9f52023, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5832232163919134680, guid: 6609e144cd888de40be9a0a4f9f52023, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7770769216257232115, guid: 6609e144cd888de40be9a0a4f9f52023, type: 3}
+      propertyPath: screens
+      value: 
+      objectReference: {fileID: 2059024539}
+    - target: {fileID: 8126820868723045440, guid: 6609e144cd888de40be9a0a4f9f52023, type: 3}
+      propertyPath: train
+      value: 
+      objectReference: {fileID: 886930909}
+    - target: {fileID: 8126820868723045440, guid: 6609e144cd888de40be9a0a4f9f52023, type: 3}
+      propertyPath: screens
+      value: 
+      objectReference: {fileID: 2059024539}
+    - target: {fileID: 8126820868723045440, guid: 6609e144cd888de40be9a0a4f9f52023, type: 3}
+      propertyPath: editorMode
+      value: 
+      objectReference: {fileID: 505935676}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 6609e144cd888de40be9a0a4f9f52023, type: 3}
 --- !u!1 &459060239
 GameObject:
   m_ObjectHideFlags: 0
@@ -799,6 +872,17 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 30013b529a50bc84f9584e2b72ae2d9a, type: 3}
+--- !u!114 &2059024539 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 7702150226741317884, guid: 30013b529a50bc84f9584e2b72ae2d9a, type: 3}
+  m_PrefabInstance: {fileID: 2059024538}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6d725aa38e4cadd4c94c5a6ee90d361c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game.Runtime::Game.Runtime.GameScreens
 --- !u!1001 &5437118473926643858
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -888,3 +972,4 @@ SceneRoots:
   - {fileID: 5437118473926643858}
   - {fileID: 505935677}
   - {fileID: 2059024538}
+  - {fileID: 105317911}

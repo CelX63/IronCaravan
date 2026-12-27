@@ -1,3 +1,4 @@
+using System;
 using Game.Collections;
 using Game.Simulation;
 using Unity.Mathematics;
@@ -9,22 +10,26 @@ namespace Game.Runtime
     [RequireComponent(typeof(LocomotiveController), typeof(SplineAnimate))]
     public sealed class TrainFollowView : MonoBehaviour
     {
+        private const int InitialCapacity = 16;
+
         [SerializeField, Min(0f)] private float spacing = 2.35f;
 
         private readonly TrainChain _chain = new();
-        private readonly DoublyLinkedList<Transform> _views = new();
+        private TrainWagon[] _wagons = new TrainWagon[InitialCapacity];
+        private int _registeredCount;
         private LocomotiveController _locomotive;
         private SplineContainer _track;
         private float _trackLength;
 
         public int WagonCount => _chain.Count - 1;
+        public DLNode<WagonState> FirstWagon => _chain.Head.Next;
         public bool HasRoom => (_chain.Count + 1) * spacing <= _trackLength;
 
         private void Awake()
         {
             _locomotive = GetComponent<LocomotiveController>();
             _track = GetComponent<SplineAnimate>().Container;
-            Attach(transform);
+            _chain.Attach(Register(transform, null));
         }
 
         private void Start() => _trackLength = _track.CalculateLength();
@@ -35,23 +40,42 @@ namespace Game.Runtime
             PlaceWagons();
         }
 
-        public void Attach(Transform wagon)
+        public void Attach(Transform wagon, WagonDefinition definition) =>
+            _chain.Attach(Register(wagon, definition));
+
+        public void InsertInMiddle(Transform wagon, WagonDefinition definition)
         {
-            _chain.Attach(default);
-            _views.AddLast(wagon);
+            DLNode<WagonState> ahead = _chain.Head;
+            for (int step = WagonCount / 2; step > 0; step--)
+                ahead = ahead.Next;
+            _chain.InsertAfter(ahead, Register(wagon, definition));
         }
 
-        public void InsertInMiddle(Transform wagon)
+        public void AutoArrange() => _chain.AutoArrange();
+
+        public WagonDefinition DefinitionOf(WagonState wagon) => _wagons[wagon.Id].Definition;
+
+        public DLNode<WagonState> FindCargoWagon()
         {
-            DLNode<WagonState> state = _chain.Head;
-            DLNode<Transform> view = _views.Head;
-            for (int step = WagonCount / 2; step > 0; step--)
+            DLNode<WagonState> nearest = null;
+            for (DLNode<WagonState> node = FirstWagon; node != null; node = node.Next)
             {
-                state = state.Next;
-                view = view.Next;
+                if (DefinitionOf(node.Value).Kind != WagonKind.Cargo)
+                    continue;
+                if (node.Value.Load > 0f)
+                    return node;
+                nearest ??= node;
             }
-            _chain.InsertAfter(state, default);
-            _views.InsertAfter(view, wagon);
+            return nearest;
+        }
+
+        private WagonState Register(Transform wagon, WagonDefinition definition)
+        {
+            if (_registeredCount == _wagons.Length)
+                Array.Resize(ref _wagons, _registeredCount * 2);
+            int id = _registeredCount++;
+            _wagons[id] = new TrainWagon(wagon, definition);
+            return new WagonState { Id = id, Mass = definition == null ? 0f : definition.Mass };
         }
 
         private void FollowLocomotive()
@@ -62,12 +86,8 @@ namespace Game.Runtime
 
         private void PlaceWagons()
         {
-            DLNode<WagonState> state = _chain.Head.Next;
-            for (DLNode<Transform> view = _views.Head.Next; view != null; view = view.Next)
-            {
-                PlaceOnTrack(view.Value, state.Value.Distance);
-                state = state.Next;
-            }
+            for (DLNode<WagonState> node = FirstWagon; node != null; node = node.Next)
+                PlaceOnTrack(_wagons[node.Value.Id].View, node.Value.Distance);
         }
 
         private void PlaceOnTrack(Transform wagon, float distance)

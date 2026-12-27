@@ -1,67 +1,36 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
 namespace Game.Runtime
 {
-    [RequireComponent(typeof(GamePause))]
+    [RequireComponent(typeof(GameScreens))]
     public sealed class PausePresenter : MonoBehaviour
     {
-        [SerializeField] private UIScreen pauseScreen;
         [SerializeField] private PauseView pauseView;
-        [SerializeField] private InputActionReference backAction;
 
-        private readonly UIScreenStack _screens = new();
-        private GamePause _game;
-        private bool _isLeaving;
+        private GameScreens _screens;
 
-        private void Awake() => _game = GetComponent<GamePause>();
+        private void Awake() => _screens = GetComponent<GameScreens>();
 
         private void OnEnable()
         {
             pauseView.BackRequested += GoBack;
             pauseView.MainMenuRequested += OpenMainMenu;
-            backAction.action.performed += HandleBack;
-            backAction.action.Enable();
         }
 
         private void OnDisable()
         {
             pauseView.BackRequested -= GoBack;
             pauseView.MainMenuRequested -= OpenMainMenu;
-            backAction.action.performed -= HandleBack;
-            backAction.action.Disable();
         }
 
-        private void HandleBack(InputAction.CallbackContext _)
-        {
-            if (_isLeaving)
-                return;
-            if (_game.IsPaused)
-                GoBack();
-            else
-                Pause();
-        }
-
-        private void Pause()
-        {
-            _game.Pause();
-            _screens.Push(pauseScreen);
-        }
-
-        private void GoBack()
-        {
-            _screens.Back();
-            if (_screens.Current == null)
-                _game.Resume();
-        }
+        private void GoBack() => _screens.Back();
 
         private void OpenMainMenu()
         {
-            if (_isLeaving)
+            if (!_screens.IsOpen)
                 return;
-            _isLeaving = true;
-            _screens.Clear();
+            _screens.CloseForGood();
             SceneManager.LoadSceneAsync(SceneNames.Boot);
         }
     }

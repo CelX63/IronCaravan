@@ -72,7 +72,7 @@ MonoBehaviour:
   m_LeftClickAction: {fileID: -1431595098585382759, guid: e0b020069fd0c5341928375a935676f5, type: 3}
   m_MiddleClickAction: {fileID: 0}
   m_RightClickAction: {fileID: 0}
-  m_ScrollWheelAction: {fileID: 0}
+  m_ScrollWheelAction: {fileID: -6997102287266830151, guid: e0b020069fd0c5341928375a935676f5, type: 3}
   m_TrackedDevicePositionAction: {fileID: 0}
   m_TrackedDeviceOrientationAction: {fileID: 0}
   m_DeselectOnBackgroundClick: 0
@@ -90,6 +90,7 @@ GameObject:
   - component: {fileID: 1853291824724032974}
   - component: {fileID: 4801519694245458029}
   - component: {fileID: 3878191038248247434}
+  - component: {fileID: 7702150226741317884}
   m_Layer: 0
   m_Name: PauseMenu
   m_TagString: Untagged
@@ -139,8 +140,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 446193120d388e54a887717aefa76d6b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Game.Runtime::Game.Runtime.PausePresenter
-  pauseScreen: {fileID: 3627811307368784279}
   pauseView: {fileID: 7675889773377752438}
+--- !u!114 &7702150226741317884
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3454285453280904082}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6d725aa38e4cadd4c94c5a6ee90d361c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game.Runtime::Game.Runtime.GameScreens
+  pauseScreen: {fileID: 3627811307368784279}
   backAction: {fileID: -5826086364053528197, guid: e0b020069fd0c5341928375a935676f5, type: 3}
 --- !u!1 &8391788450374094937
 GameObject:
