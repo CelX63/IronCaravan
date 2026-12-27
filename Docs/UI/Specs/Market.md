@@ -1,6 +1,6 @@
 # Market
 
-Durum: **onay bekliyor** · tasarım onaylandı (2026-12-27)
+Durum: **onaylandı ve kuruldu** · tasarım onaylandı (2026-12-27)
 
 ## Amaç ve bağlam
 - Ne zaman görünür: `World`de yolculuk modunda M'ye basınca. Durum: `Paused`.
@@ -93,11 +93,11 @@ Panel, ekranın dar kenarına göre ölçeklenir (Canvas Scaler: Expand). Diğer
 - Yüklü mal renge ek olarak LOADED yazısıyla belli olur; sıralama yönü okla gösterilir.
 
 ## Kabul kriterleri
-- [ ] 1920×1080 ekran görüntüsü tasarımla örtüşüyor
-- [ ] 16:10, 21:9 ve 1280×720'de panel taşmıyor
-- [ ] Üç sütun iki yönde sıralıyor; eşit satırlar yer değiştirmiyor
-- [ ] AUTO-LOAD kapasiteyi aşmıyor, tekrar basınca yük ikiye katlanmıyor
-- [ ] AUTO-ARRANGE sonrası sahnedeki vagonlar listeyle aynı sırada
-- [ ] Vagonsuz trende hata çıkmıyor, düğmeler devre dışı
-- [ ] Esc ve BACK yolculuğa dönüyor, tren kaldığı yerden sürüyor
-- [ ] Ekran açıkken Update'te 0 B GC
+- [x] 1920×1080 ekran görüntüsü tasarımla örtüşüyor
+- [x] 16:10, 21:9 ve 1280×720'de panel taşmıyor
+- [x] Üç sütun iki yönde sıralıyor; eşit satırlar yer değiştirmiyor
+- [x] AUTO-LOAD kapasiteyi aşmıyor, tekrar basınca yük ikiye katlanmıyor
+- [x] AUTO-ARRANGE sonrası sahnedeki vagonlar listeyle aynı sırada
+- [x] Vagonsuz trende hata çıkmıyor, düğmeler devre dışı
+- [x] Esc ve BACK yolculuğa dönüyor, tren kaldığı yerden sürüyor
+- [x] Ekran açıkken Update'te 0 B GC (yazı değişirken TMP yalnızca Editor'de bellek ayırır)

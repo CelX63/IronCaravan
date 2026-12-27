@@ -1,6 +1,6 @@
 # Leaderboard
 
-Durum: **onay bekliyor** · tasarım onaylandı (2026-12-27)
+Durum: **onaylandı ve kuruldu** · tasarım onaylandı (2026-12-27)
 
 ## Amaç ve bağlam
 - Ne zaman görünür: `Market` ekranında LEADERBOARD seçilince. Durum: `Paused`.
@@ -63,9 +63,9 @@ Ekran oranı kuralı `Market` ile aynıdır (Canvas Scaler: Expand).
 - Oyuncunun satırı renge ek olarak YOU yazısıyla belli olur.
 
 ## Kabul kriterleri
-- [ ] 1920×1080 ekran görüntüsü tasarımla örtüşüyor
-- [ ] 16:10, 21:9 ve 1280×720'de panel taşmıyor
-- [ ] 10.000 satır doğru sırada; ilk ve son satıra kaydırılabiliyor
-- [ ] Oyuncunun satırı doğru sırada YOU ile görünüyor
-- [ ] BACK ve Esc pazara dönüyor, odak LEADERBOARD düğmesinde
-- [ ] Kaydırırken takılma yok, Update'te 0 B GC
+- [x] 1920×1080 ekran görüntüsü tasarımla örtüşüyor
+- [x] 16:10, 21:9 ve 1280×720'de panel taşmıyor
+- [x] 10.000 satır doğru sırada; ilk ve son satıra kaydırılabiliyor
+- [x] Oyuncunun satırı doğru sırada YOU ile görünüyor
+- [x] BACK ve Esc pazara dönüyor, odak LEADERBOARD düğmesinde
+- [x] Kaydırırken takılma yok, Update'te 0 B GC (yazı değişirken TMP yalnızca Editor'de bellek ayırır)
