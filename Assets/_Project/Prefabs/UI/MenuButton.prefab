@@ -362,9 +362,13 @@ MonoBehaviour:
   focusFrame: {fileID: 3220084331724151728}
   arrow: {fileID: 376306038620362280}
   content: {fileID: 9031962127843301426}
+  label: {fileID: 4674453812951807618}
   normalSprite: {fileID: 21300000, guid: 88bcc8a858568f34ca2bc2411453ba7e, type: 3}
   hoverSprite: {fileID: 21300000, guid: 9f73407d08b7fa745a67244c38fdd196, type: 3}
   pressedSprite: {fileID: 21300000, guid: 61616683e4adc1845bfe0b0518ec22d5, type: 3}
+  disabledSprite: {fileID: 21300000, guid: 1f70d5a0b79cb9040801d297a287871b, type: 3}
+  labelColor: {r: 0.95686275, g: 0.9098039, b: 0.7764706, a: 1}
+  disabledLabelColor: {r: 0.40784314, g: 0.29411766, b: 0.16862746, a: 1}
   pressDepth: 3
 --- !u!1 &6568666732300760260
 GameObject:

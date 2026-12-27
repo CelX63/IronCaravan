@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace Game.Collections
 {
@@ -83,6 +84,67 @@ namespace Game.Collections
             for (DLNode<T> node = Head; node != null; node = node.Prev)
                 (node.Prev, node.Next) = (node.Next, node.Prev);
             (Head, Tail) = (Tail, Head);
+        }
+
+        public void MergeSort(IComparer<T> comparer)
+        {
+            for (int runLength = 1; runLength < Count; runLength *= 2)
+                MergeRuns(runLength, comparer);
+        }
+
+        private void MergeRuns(int runLength, IComparer<T> comparer)
+        {
+            DLNode<T> rest = Head;
+            Head = null;
+            Tail = null;
+            while (rest != null)
+            {
+                DLNode<T> left = rest;
+                DLNode<T> right = CutAfter(left, runLength);
+                rest = CutAfter(right, runLength);
+                AppendMerged(left, right, comparer);
+            }
+        }
+
+        private void AppendMerged(DLNode<T> left, DLNode<T> right, IComparer<T> comparer)
+        {
+            while (left != null && right != null)
+            {
+                bool takesLeft = comparer.Compare(left.Value, right.Value) <= 0;
+                if (takesLeft)
+                    left = AppendAndAdvance(left);
+                else
+                    right = AppendAndAdvance(right);
+            }
+            while (left != null)
+                left = AppendAndAdvance(left);
+            while (right != null)
+                right = AppendAndAdvance(right);
+        }
+
+        private DLNode<T> AppendAndAdvance(DLNode<T> node)
+        {
+            DLNode<T> next = node.Next;
+            node.Prev = null;
+            node.Next = null;
+            if (Tail == null)
+                Head = node;
+            else
+                Link(Tail, node);
+            Tail = node;
+            return next;
+        }
+
+        private static DLNode<T> CutAfter(DLNode<T> first, int length)
+        {
+            DLNode<T> last = first;
+            for (int i = 1; i < length && last != null; i++)
+                last = last.Next;
+            if (last == null)
+                return null;
+            DLNode<T> rest = last.Next;
+            last.Next = null;
+            return rest;
         }
 
         private static void Link(DLNode<T> first, DLNode<T> second)

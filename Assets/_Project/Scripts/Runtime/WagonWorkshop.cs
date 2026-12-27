@@ -30,13 +30,13 @@ namespace Game.Runtime
         private void AttachCargoWagon(InputAction.CallbackContext _)
         {
             if (train.HasRoom)
-                train.Attach(Build(cargoWagon));
+                train.Attach(Build(cargoWagon), cargoWagon);
         }
 
         private void InsertArmoredWagon(InputAction.CallbackContext _)
         {
             if (train.HasRoom)
-                train.InsertInMiddle(Build(armoredWagon));
+                train.InsertInMiddle(Build(armoredWagon), armoredWagon);
         }
 
         private static Transform Build(WagonDefinition wagon) => Instantiate(wagon.Prefab).transform;
