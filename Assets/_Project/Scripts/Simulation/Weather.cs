@@ -14,7 +14,9 @@ namespace Game.Simulation
             Array.Fill(_factors, Clear);
         }
 
-        public float Factor(RouteEdge edge) => _factors[edge.Line];
+        public float Factor(RouteEdge edge) => FactorOn(edge.Line);
+
+        public float FactorOn(int line) => _factors[line];
 
         public bool IsClosed(RouteEdge edge) => float.IsPositiveInfinity(Factor(edge));
 

@@ -17,6 +17,9 @@ MonoBehaviour:
   arrivalInterval: 2
   shortestPatience: 14
   longestPatience: 26
+  firstVipArrival: 15
+  vipInterval: 30
+  vipPatience: 18
   telegramInterval: 5
   telegrams:
   - BLACK DEVOTION EXPECTED. STOP.

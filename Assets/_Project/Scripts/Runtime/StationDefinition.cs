@@ -14,6 +14,11 @@ namespace Game.Runtime
         [SerializeField, Min(1f)] private float shortestPatience = 14f;
         [SerializeField, Min(1f)] private float longestPatience = 26f;
 
+        [Header("VIP")]
+        [SerializeField, Min(0f)] private float firstVipArrival = 15f;
+        [SerializeField, Min(1f)] private float vipInterval = 30f;
+        [SerializeField, Min(1f)] private float vipPatience = 18f;
+
         [Header("Telegraph")]
         [SerializeField, Min(0.1f)] private float telegramInterval = 5f;
         [SerializeField, TextArea] private string[] telegrams;
@@ -23,6 +28,9 @@ namespace Game.Runtime
         public float ArrivalInterval => arrivalInterval;
         public float ShortestPatience => shortestPatience;
         public float LongestPatience => longestPatience;
+        public float FirstVipArrival => firstVipArrival;
+        public float VipInterval => vipInterval;
+        public float VipPatience => vipPatience;
         public float TelegramInterval => telegramInterval;
         public IReadOnlyList<string> Telegrams => telegrams;
     }

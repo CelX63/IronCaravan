@@ -309,6 +309,78 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 6609e144cd888de40be9a0a4f9f52023, type: 3}
+--- !u!1001 &254052565
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 5084205706503280086, guid: 3b2ab0be5098b334da05f388fe232963, type: 3}
+      propertyPath: locomotive
+      value: 
+      objectReference: {fileID: 886930910}
+    - target: {fileID: 7053989979583714826, guid: 3b2ab0be5098b334da05f388fe232963, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7053989979583714826, guid: 3b2ab0be5098b334da05f388fe232963, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7053989979583714826, guid: 3b2ab0be5098b334da05f388fe232963, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7053989979583714826, guid: 3b2ab0be5098b334da05f388fe232963, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.38268343
+      objectReference: {fileID: 0}
+    - target: {fileID: 7053989979583714826, guid: 3b2ab0be5098b334da05f388fe232963, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7053989979583714826, guid: 3b2ab0be5098b334da05f388fe232963, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.92387956
+      objectReference: {fileID: 0}
+    - target: {fileID: 7053989979583714826, guid: 3b2ab0be5098b334da05f388fe232963, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7053989979583714826, guid: 3b2ab0be5098b334da05f388fe232963, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7053989979583714826, guid: 3b2ab0be5098b334da05f388fe232963, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7053989979583714826, guid: 3b2ab0be5098b334da05f388fe232963, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8385300150922290742, guid: 3b2ab0be5098b334da05f388fe232963, type: 3}
+      propertyPath: m_Name
+      value: SaltStorm
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 3b2ab0be5098b334da05f388fe232963, type: 3}
+--- !u!114 &254052566 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 5084205706503280086, guid: 3b2ab0be5098b334da05f388fe232963, type: 3}
+  m_PrefabInstance: {fileID: 254052565}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8599381688b82e640b12c382026b7697, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game.Runtime::Game.Runtime.StormClock
 --- !u!1 &459060239
 GameObject:
   m_ObjectHideFlags: 0
@@ -482,6 +554,7 @@ MonoBehaviour:
   - {fileID: 459060242}
   - {fileID: 886930912}
   - {fileID: 91399162}
+  - {fileID: 254052566}
   editorBehaviours:
   - {fileID: 5437118473926643860}
   - {fileID: 5437118473926643859}
@@ -1047,3 +1120,4 @@ SceneRoots:
   - {fileID: 2059024538}
   - {fileID: 105317911}
   - {fileID: 91399163}
+  - {fileID: 254052565}

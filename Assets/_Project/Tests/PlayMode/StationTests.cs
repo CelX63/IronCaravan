@@ -19,6 +19,7 @@ namespace Game.Tests
         private const string StationScene = "Station";
         private const float FastForward = 8f;
         private const float Timeout = 60f;
+        private const float PlaceTolerance = 0.001f;
         private const int WagonSeats = 8;
         private const int PlatformPlaces = 8;
 
@@ -48,7 +49,7 @@ namespace Game.Tests
 
             foreach (PassengerView view in ActivePassengers())
                 if (view.Passenger.IsInLine && view.Passenger.Place < 3)
-                    Assert.That(view.transform.position, Is.EqualTo(_platform.PlaceInLine(view.Passenger.Place)));
+                    Assert.That(DistanceToPlace(view), Is.LessThan(PlaceTolerance));
         }
 
         [UnityTest]
@@ -91,8 +92,36 @@ namespace Game.Tests
             yield return WaitFor(() => (leaver = ActivePassengers().Find(view => view.Passenger.IsCancelled)) != null);
             yield return new WaitForSeconds(60f);
 
-            Assert.That(_platform.WaitingCount, Is.LessThanOrEqualTo(PlatformPlaces));
+            Assert.That(_platform.WaitingCount, Is.LessThanOrEqualTo(PlatformPlaces + 1));
             Assert.That(_platform.GetComponentsInChildren<PassengerView>(true).Length, Is.EqualTo(pooled));
+        }
+
+        [UnityTest]
+        public IEnumerator Governor_JumpsTheLineAndBoardsFirst()
+        {
+            yield return LoadStation();
+            PassengerView governor = null;
+            yield return WaitFor(() => (governor = FindGovernor()) != null);
+            PassengerView first = ActivePassengers().Find(view => !view.Passenger.IsVip && view.Passenger.Place == 1);
+            Assert.That(governor.Passenger.Place, Is.EqualTo(0));
+            Assert.That(first, Is.Not.Null);
+            yield return WaitFor(() => governor.transform.position == _platform.PlaceInLine(0));
+
+            yield return TapBoard();
+            Assert.That(governor.Passenger.IsInLine, Is.False);
+            Assert.That(governor.Passenger.IsCancelled, Is.False);
+            yield return WaitFor(() => !governor.gameObject.activeSelf);
+        }
+
+        [UnityTest]
+        public IEnumerator Governor_LeavesWhenKeptWaitingAndComesBack()
+        {
+            yield return LoadStation();
+            PassengerView governor = null;
+            yield return WaitFor(() => (governor = FindGovernor()) != null);
+            yield return WaitFor(() => governor.Passenger.IsCancelled);
+            yield return WaitFor(() => !governor.gameObject.activeSelf);
+            yield return WaitFor(() => FindGovernor() != null);
         }
 
         [UnityTest]
@@ -146,6 +175,11 @@ namespace Game.Tests
 
         private List<PassengerView> ActivePassengers() =>
             new(_platform.GetComponentsInChildren<PassengerView>());
+
+        private float DistanceToPlace(PassengerView view) =>
+            Vector3.Distance(view.transform.position, _platform.PlaceInLine(view.Passenger.Place));
+
+        private PassengerView FindGovernor() => ActivePassengers().Find(view => view.Passenger.IsVip);
 
         private IEnumerator TapBoard()
         {

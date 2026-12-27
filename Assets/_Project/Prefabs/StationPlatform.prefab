@@ -264,6 +264,7 @@ MonoBehaviour:
   station: {fileID: 11400000, guid: c6c241ef09f5abe4a978b3de0bc165ea, type: 2}
   wagon: {fileID: 11400000, guid: 1910978b9baaa7848bfd780de449b4b9, type: 2}
   passengerPrefab: {fileID: 4888798239438910751, guid: 9bef07aaa63488d4ebdb56483d9294e4, type: 3}
+  vipPrefab: {fileID: 2468905038198043261, guid: 7f66215cc145b454cac915fb10ae18c4, type: 3}
   boardAction: {fileID: -2099379676528639254, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   entrance: {fileID: 3376818586737812869}
   frontOfLine: {fileID: 8543787356527554447}

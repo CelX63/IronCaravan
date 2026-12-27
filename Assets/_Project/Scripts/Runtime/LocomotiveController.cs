@@ -20,6 +20,7 @@ namespace Game.Runtime
         public float Distance => _state.Distance;
         public float Speed => _speed;
         public bool IsHeld { get; set; }
+        public float TravelTimeFactor { get; set; } = 1f;
 
         private void Awake() => _splineAnimate = GetComponent<SplineAnimate>();
 
@@ -46,7 +47,8 @@ namespace Game.Runtime
         private void UpdateSpeed()
         {
             float throttle = moveAction.action.ReadValue<Vector2>().y;
-            _speed = Mathf.MoveTowards(_speed, throttle * maxSpeed, acceleration * Time.deltaTime);
+            float targetSpeed = throttle * maxSpeed / TravelTimeFactor;
+            _speed = Mathf.MoveTowards(_speed, targetSpeed, acceleration * Time.deltaTime);
         }
 
         private void Place(float distance)
