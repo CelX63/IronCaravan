@@ -14,6 +14,7 @@ namespace Game.Simulation
         private TrainChain(DoublyLinkedList<WagonState> wagons) => _wagons = wagons;
 
         public DLNode<WagonState> Head => _wagons.Head;
+        public DLNode<WagonState> Tail => _wagons.Tail;
         public int Count => _wagons.Count;
 
         public DLNode<WagonState> Attach(WagonState wagon) => _wagons.AddLast(wagon);

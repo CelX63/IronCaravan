@@ -13,17 +13,18 @@ namespace Game.Tests
         private const long FourMegabytes = 4 * 1024 * 1024;
 
         private TimeCompass _compass;
-        private TrainChain _train;
-        private TrainChain _detached;
+        private Caravan _caravan;
+
+        private TrainChain Train => _caravan.Train;
+        private TrainChain Detached => _caravan.Detached;
 
         [SetUp]
         public void SetUp()
         {
             _compass = new TimeCompass(Records, 8);
-            _train = new TrainChain();
-            _detached = new TrainChain();
+            _caravan = new Caravan(1000f, 1f, 1f);
             for (int i = 0; i < 4; i++)
-                _train.Attach(new WagonState { Id = i, Mass = i });
+                Train.Attach(new WagonState { Id = i, Mass = i });
         }
 
         [Test]
@@ -34,12 +35,12 @@ namespace Game.Tests
             Assert.That(_compass.Count, Is.EqualTo(Records));
             for (int step = Records + 99; step >= 100; step--)
             {
-                Assert.That(_compass.TryRewind(_train, _detached, out float speed), Is.True);
-                Assert.That(speed, Is.EqualTo(step));
-                Assert.That(_train.Head.Value.Distance, Is.EqualTo(step));
+                Assert.That(_compass.TryRewind(_caravan), Is.True);
+                Assert.That(_caravan.Speed, Is.EqualTo(step));
+                Assert.That(Train.Head.Value.Distance, Is.EqualTo(step));
             }
-            Assert.That(_compass.TryRewind(_train, _detached, out _), Is.False);
-            Assert.That(_train.Head.Value.Distance, Is.EqualTo(100f));
+            Assert.That(_compass.TryRewind(_caravan), Is.False);
+            Assert.That(Train.Head.Value.Distance, Is.EqualTo(100f));
         }
 
         [Test]
@@ -48,13 +49,13 @@ namespace Game.Tests
             RecordAt(1);
             BreakAwayAfterSecond();
             RecordAt(2);
-            _detached.Head.Value.Distance = -50f;
+            Detached.Head.Value.Distance = -50f;
 
-            _compass.TryRewind(_train, _detached, out _);
-            Assert.That(Ids(_train) + "|" + Ids(_detached), Is.EqualTo("01|23"));
-            _compass.TryRewind(_train, _detached, out _);
-            Assert.That(Ids(_train) + "|" + Ids(_detached), Is.EqualTo("0123|"));
-            Assert.That(_train.Head.Next.Next.Value.Distance, Is.EqualTo(0f));
+            _compass.TryRewind(_caravan);
+            Assert.That(Ids(Train) + "|" + Ids(Detached), Is.EqualTo("01|23"));
+            _compass.TryRewind(_caravan);
+            Assert.That(Ids(Train) + "|" + Ids(Detached), Is.EqualTo("0123|"));
+            Assert.That(Train.Head.Next.Next.Value.Distance, Is.EqualTo(-1f));
         }
 
         [Test]
@@ -62,14 +63,14 @@ namespace Game.Tests
         {
             BreakAwayAfterSecond();
             RecordAt(1);
-            _detached.Reverse();
-            _train.Couple(_detached);
+            Detached.Reverse();
+            Train.Couple(Detached);
             RecordAt(2);
 
-            _compass.TryRewind(_train, _detached, out _);
-            Assert.That(Ids(_train), Is.EqualTo("0132"));
-            _compass.TryRewind(_train, _detached, out _);
-            Assert.That(Ids(_train) + "|" + Ids(_detached), Is.EqualTo("01|23"));
+            _compass.TryRewind(_caravan);
+            Assert.That(Ids(Train), Is.EqualTo("0132"));
+            _compass.TryRewind(_caravan);
+            Assert.That(Ids(Train) + "|" + Ids(Detached), Is.EqualTo("01|23"));
         }
 
         [Test]
@@ -78,22 +79,23 @@ namespace Game.Tests
             for (int step = 0; step < 10; step++)
                 RecordAt(step);
             for (int i = 0; i < 5; i++)
-                _compass.TryRewind(_train, _detached, out _);
+                _compass.TryRewind(_caravan);
             RecordAt(77);
 
-            _compass.TryRewind(_train, _detached, out float newest);
-            _compass.TryRewind(_train, _detached, out float before);
-            Assert.That((newest, before), Is.EqualTo((77f, 4f)));
+            _compass.TryRewind(_caravan);
+            Assert.That(_caravan.Speed, Is.EqualTo(77f));
+            _compass.TryRewind(_caravan);
+            Assert.That(_caravan.Speed, Is.EqualTo(4f));
         }
 
         [Test]
         public void InvalidTrain_Throws()
         {
             RecordAt(1);
-            _train.Attach(default);
-            Assert.Throws<InvalidOperationException>(() => _compass.TryRewind(_train, _detached, out _));
+            Train.Attach(default);
+            Assert.Throws<InvalidOperationException>(() => _compass.TryRewind(_caravan));
             for (int i = 0; i < 4; i++)
-                _train.Attach(default);
+                Train.Attach(default);
             Assert.Throws<ArgumentException>(() => RecordAt(2));
         }
 
@@ -102,14 +104,14 @@ namespace Game.Tests
         {
             RecordAt(1);
             _compass.Clear();
-            Assert.That(_compass.TryRewind(_train, _detached, out _), Is.False);
+            Assert.That(_compass.TryRewind(_caravan), Is.False);
         }
 
         [Test]
         public void RecordAndRewind_DoNotAllocate() => Assert.That(() =>
         {
             RecordAt(1);
-            _compass.TryRewind(_train, _detached, out _);
+            _compass.TryRewind(_caravan);
         }, Is.Not.AllocatingGCMemory());
 
         [Test]
@@ -125,11 +127,11 @@ namespace Game.Tests
 
         private void RecordAt(int step)
         {
-            _train.Head.Value.Distance = step;
-            _compass.Record(_train, _detached, step);
+            _caravan.Advance(step, step, 0f);
+            _compass.Record(_caravan);
         }
 
-        private void BreakAwayAfterSecond() => _detached = _train.Split(_train.Head.Next);
+        private void BreakAwayAfterSecond() => _caravan.TryCut(wagonsKept: 1);
 
         private static string Ids(TrainChain chain)
         {

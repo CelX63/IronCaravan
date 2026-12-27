@@ -18,6 +18,8 @@ namespace Game.Runtime
         private float _speed;
 
         public float Distance => _state.Distance;
+        public float Speed => _speed;
+        public bool IsHeld { get; set; }
 
         private void Awake() => _splineAnimate = GetComponent<SplineAnimate>();
 
@@ -27,11 +29,19 @@ namespace Game.Runtime
 
         private void Update()
         {
+            if (IsHeld)
+                return;
             UpdateSpeed();
-            MoveAlongTrack();
+            Place(_state.Distance + _speed * Time.deltaTime);
         }
 
         private void OnDisable() => moveAction.action.Disable();
+
+        public void Restore(float distance, float speed)
+        {
+            _speed = speed;
+            Place(distance);
+        }
 
         private void UpdateSpeed()
         {
@@ -39,9 +49,9 @@ namespace Game.Runtime
             _speed = Mathf.MoveTowards(_speed, throttle * maxSpeed, acceleration * Time.deltaTime);
         }
 
-        private void MoveAlongTrack()
+        private void Place(float distance)
         {
-            _state.Distance = Mathf.Repeat(_state.Distance + _speed * Time.deltaTime, _trackLength);
+            _state.Distance = Mathf.Repeat(distance, _trackLength);
             _splineAnimate.NormalizedTime = _state.Distance / _trackLength;
         }
     }

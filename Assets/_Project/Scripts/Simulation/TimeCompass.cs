@@ -21,23 +21,25 @@ namespace Game.Simulation
 
         public int Count => _snapshots.Count;
 
-        public void Record(TrainChain train, TrainChain detached, float speed)
+        public void Record(Caravan caravan)
         {
-            int wagonCount = train.Count + detached.Count;
+            int attachedCount = caravan.Train.Count;
+            int wagonCount = attachedCount + caravan.Detached.Count;
             if (wagonCount > _wagonCapacity)
-                throw new ArgumentException("The train is longer than the compass can record.", nameof(train));
+                throw new ArgumentException("The train is longer than the compass can record.", nameof(caravan));
             int slot = _nextSlot * _wagonCapacity;
-            slot = Save(train, slot);
-            Save(detached, slot);
-            _snapshots.PushBack(new TrainSnapshot(speed, train.Count, wagonCount));
+            slot = Save(caravan.Train, slot);
+            Save(caravan.Detached, slot);
+            _snapshots.PushBack(new TrainSnapshot(caravan.Speed, caravan.DetachedSpeed, attachedCount, wagonCount));
             _nextSlot = (_nextSlot + 1) % _snapshots.Capacity;
         }
 
-        public bool TryRewind(TrainChain train, TrainChain detached, out float speed)
+        public bool TryRewind(Caravan caravan)
         {
-            speed = 0f;
             if (!_snapshots.TryPopBack(out TrainSnapshot snapshot))
                 return false;
+            TrainChain train = caravan.Train;
+            TrainChain detached = caravan.Detached;
             if (snapshot.WagonCount != train.Count + detached.Count)
                 throw new InvalidOperationException("Wagons were added or removed after the recording.");
             _nextSlot = (_nextSlot - 1 + _snapshots.Capacity) % _snapshots.Capacity;
@@ -46,7 +48,8 @@ namespace Game.Simulation
             int slot = _nextSlot * _wagonCapacity;
             slot = Load(train, slot);
             Load(detached, slot);
-            speed = snapshot.Speed;
+            caravan.Speed = snapshot.Speed;
+            caravan.DetachedSpeed = snapshot.DetachedSpeed;
             return true;
         }
 

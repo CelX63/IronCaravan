@@ -431,6 +431,7 @@ MonoBehaviour:
   - {fileID: 886930910}
   - {fileID: 1374575357}
   - {fileID: 459060242}
+  - {fileID: 886930912}
   editorBehaviours:
   - {fileID: 5437118473926643860}
   - {fileID: 5437118473926643859}
@@ -512,14 +513,17 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 3754025245914592310, guid: 1efc17901e99a9241be238534bcd91b3, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 886930912}
   m_SourcePrefab: {fileID: 100100000, guid: 1efc17901e99a9241be238534bcd91b3, type: 3}
 --- !u!114 &886930909 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 6546498693895177670, guid: 1efc17901e99a9241be238534bcd91b3, type: 3}
   m_PrefabInstance: {fileID: 886930908}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  m_GameObject: {fileID: 886930911}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8aca2d32d4046a243b8a0978438d8592, type: 3}
@@ -530,12 +534,31 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 7676610082118612677, guid: 1efc17901e99a9241be238534bcd91b3, type: 3}
   m_PrefabInstance: {fileID: 886930908}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  m_GameObject: {fileID: 886930911}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 172dd71f7017d7d41977f24e819884ca, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Game.Runtime::Game.Runtime.LocomotiveController
+--- !u!1 &886930911 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3754025245914592310, guid: 1efc17901e99a9241be238534bcd91b3, type: 3}
+  m_PrefabInstance: {fileID: 886930908}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &886930912
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 886930911}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4506eaca26de9974f87a9e1b33d15ea7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game.Runtime::Game.Runtime.TimeCompassRecorder
+  rewindAction: {fileID: -2497030094154428357, guid: b3a27bf8f0815fb469027a6ee2e7aebf, type: 3}
+  seconds: 10
 --- !u!1 &1012149932
 GameObject:
   m_ObjectHideFlags: 0
@@ -667,6 +690,7 @@ MonoBehaviour:
   armoredWagon: {fileID: 11400000, guid: 1910978b9baaa7848bfd780de449b4b9, type: 2}
   attachAction: {fileID: 2411907206095950430, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   insertAction: {fileID: 7476244043514120974, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+  cutAction: {fileID: 3813376834844736858, guid: b3a27bf8f0815fb469027a6ee2e7aebf, type: 3}
 --- !u!4 &1374575358
 Transform:
   m_ObjectHideFlags: 0
