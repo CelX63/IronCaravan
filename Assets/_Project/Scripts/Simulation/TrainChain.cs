@@ -25,6 +25,15 @@ namespace Game.Simulation
 
         public void Couple(TrainChain detached) => _wagons.Concat(detached._wagons);
 
+        public void MoveCoupling(TrainChain detached, int attachedCount)
+        {
+            Couple(detached);
+            DLNode<WagonState> last = Head;
+            for (int i = 1; i < attachedCount; i++)
+                last = last.Next;
+            detached.Couple(Split(last));
+        }
+
         public void Reverse() => _wagons.Reverse();
 
         public void AutoArrange()
