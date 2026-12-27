@@ -11,6 +11,8 @@ namespace Game.Runtime
         [SerializeField, Min(0f)] private float stepHeight = 0.07f;
         [SerializeField, Min(0f)] private float stepsPerMeter = 2f;
 
+        private Transform _transform;
+        private Transform _bodyTransform;
         private PlatformView _platform;
         private float _walkedDistance;
 
@@ -18,10 +20,16 @@ namespace Game.Runtime
 
         private bool IsBoarding => !Passenger.IsInLine && !Passenger.IsCancelled;
 
+        private void Awake()
+        {
+            _transform = transform;
+            _bodyTransform = body.transform;
+        }
+
         private void Update()
         {
             Vector3 destination = FindDestination();
-            if (transform.position != destination)
+            if (_transform.position != destination)
                 WalkTo(destination);
             else if (Passenger.IsInLine)
                 WaitInLine();
@@ -33,7 +41,7 @@ namespace Game.Runtime
         {
             _platform = platform;
             _walkedDistance = 0f;
-            transform.position = platform.EntrancePosition;
+            _transform.position = platform.EntrancePosition;
             body.sharedMesh = looks[Random.Range(0, looks.Length)];
         }
 
@@ -46,22 +54,22 @@ namespace Game.Runtime
 
         private void WalkTo(Vector3 destination)
         {
-            Vector3 position = Vector3.MoveTowards(transform.position, destination, walkSpeed * Time.deltaTime);
-            Vector3 step = position - transform.position;
+            Vector3 position = Vector3.MoveTowards(_transform.position, destination, walkSpeed * Time.deltaTime);
+            Vector3 step = position - _transform.position;
             _walkedDistance += step.magnitude;
             var heading = new Vector3(step.x, 0f, step.z);
             if (heading != Vector3.zero)
-                transform.rotation = Quaternion.LookRotation(heading);
-            transform.position = position;
+                _transform.rotation = Quaternion.LookRotation(heading);
+            _transform.position = position;
             LiftBody(Mathf.Abs(Mathf.Sin(_walkedDistance * stepsPerMeter * Mathf.PI)) * stepHeight);
         }
 
         private void WaitInLine()
         {
-            transform.rotation = _platform.LineRotation;
+            _transform.rotation = _platform.LineRotation;
             LiftBody(0f);
         }
 
-        private void LiftBody(float height) => body.transform.localPosition = new Vector3(0f, height, 0f);
+        private void LiftBody(float height) => _bodyTransform.localPosition = new Vector3(0f, height, 0f);
     }
 }
