@@ -58,7 +58,7 @@ namespace Game.Runtime
 
         private void OpenMarket(InputAction.CallbackContext _)
         {
-            if (screens.IsOpen || editorMode.IsEditing)
+            if (screens.IsOpen || editorMode.IsEditing || !train.IsWhole)
                 return;
             ShowTable();
             ShowTrain();
@@ -77,7 +77,7 @@ namespace Game.Runtime
         {
             DLNode<WagonState> wagon = train.FindCargoWagon();
             _cargo.Fill(_board, train.DefinitionOf(wagon.Value).Capacity);
-            wagon.Value.Load = _cargo.Weight;
+            train.Load(wagon, _cargo.Weight);
             ShowTable();
             ShowTrain();
         }

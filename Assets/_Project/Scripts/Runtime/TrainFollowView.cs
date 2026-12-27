@@ -12,46 +12,91 @@ namespace Game.Runtime
     {
         private const int InitialCapacity = 16;
 
-        [SerializeField, Min(0f)] private float spacing = 2.35f;
+        [SerializeField, Min(0.1f)] private float spacing = 2.35f;
+        [SerializeField, Min(0f)] private float detachedFriction = 3f;
 
-        private readonly TrainChain _chain = new();
         private TrainWagon[] _wagons = new TrainWagon[InitialCapacity];
         private int _registeredCount;
         private LocomotiveController _locomotive;
         private SplineContainer _track;
-        private float _trackLength;
 
-        public int WagonCount => _chain.Count - 1;
-        public DLNode<WagonState> FirstWagon => _chain.Head.Next;
-        public bool HasRoom => (_chain.Count + 1) * spacing <= _trackLength;
+        public event Action Rebuilt;
+
+        public Caravan Caravan { get; private set; }
+        public float TrackLength { get; private set; }
+        public int WagonCount => Caravan.Train.Count - 1;
+        public DLNode<WagonState> FirstWagon => Caravan.Train.Head.Next;
+        public bool IsWhole => !Caravan.IsBroken && !IsRewinding;
+        public bool IsRewinding => _locomotive.IsHeld;
+        public bool HasRoom => IsWhole && Caravan.HasRoom;
 
         private void Awake()
         {
             _locomotive = GetComponent<LocomotiveController>();
             _track = GetComponent<SplineAnimate>().Container;
-            _chain.Attach(Register(transform, null));
         }
 
-        private void Start() => _trackLength = _track.CalculateLength();
+        private void Start()
+        {
+            TrackLength = _track.CalculateLength();
+            Caravan = new Caravan(TrackLength, spacing, detachedFriction);
+            Caravan.Train.Attach(Register(transform, null));
+        }
 
         private void LateUpdate()
         {
-            FollowLocomotive();
-            PlaceWagons();
+            if (!IsRewinding)
+                FollowLocomotive();
+            PlaceWagons(Caravan.Train);
+            PlaceWagons(Caravan.Detached);
         }
 
-        public void Attach(Transform wagon, WagonDefinition definition) =>
-            _chain.Attach(Register(wagon, definition));
+        public void Attach(Transform wagon, WagonDefinition definition)
+        {
+            Caravan.Train.Attach(Register(wagon, definition));
+            Rebuilt?.Invoke();
+        }
 
         public void InsertInMiddle(Transform wagon, WagonDefinition definition)
         {
-            DLNode<WagonState> ahead = _chain.Head;
+            DLNode<WagonState> ahead = Caravan.Train.Head;
             for (int step = WagonCount / 2; step > 0; step--)
                 ahead = ahead.Next;
-            _chain.InsertAfter(ahead, Register(wagon, definition));
+            Caravan.Train.InsertAfter(ahead, Register(wagon, definition));
+            Rebuilt?.Invoke();
         }
 
-        public void AutoArrange() => _chain.AutoArrange();
+        public Coupling CouplingAt(int index)
+        {
+            DLNode<WagonState> ahead = Caravan.Train.Head;
+            for (; index > 0; index--)
+                ahead = ahead.Next;
+            return new Coupling(_wagons[ahead.Value.Id].View, _wagons[ahead.Next.Value.Id].View,
+                ahead.Value.Distance - spacing / 2f);
+        }
+
+        public Vector3 PlaceBeside(float distance, Vector3 trackCenter, float offset)
+        {
+            float progress = Mathf.Repeat(distance, TrackLength) / TrackLength;
+            _track.Evaluate(progress, out float3 position, out float3 forward, out float3 up);
+            float3 side = math.normalize(math.cross(up, forward));
+            float outward = math.sign(math.dot(side, position - (float3)trackCenter));
+            return position + side * (outward * offset);
+        }
+
+        public bool TryCut(int wagonsKept) => IsWhole && Caravan.TryCut(wagonsKept);
+
+        public void AutoArrange()
+        {
+            Caravan.Train.AutoArrange();
+            Rebuilt?.Invoke();
+        }
+
+        public void Load(DLNode<WagonState> wagon, float weight)
+        {
+            wagon.Value.Load = weight;
+            Rebuilt?.Invoke();
+        }
 
         public WagonDefinition DefinitionOf(WagonState wagon) => _wagons[wagon.Id].Definition;
 
@@ -80,19 +125,20 @@ namespace Game.Runtime
 
         private void FollowLocomotive()
         {
-            _chain.Head.Value.Distance = _locomotive.Distance;
-            _chain.Follow(spacing);
+            Caravan.Advance(_locomotive.Distance, _locomotive.Speed, Time.deltaTime);
+            if (Caravan.IsBlocked)
+                _locomotive.Restore(Caravan.Train.Head.Value.Distance, Caravan.Speed);
         }
 
-        private void PlaceWagons()
+        private void PlaceWagons(TrainChain chain)
         {
-            for (DLNode<WagonState> node = FirstWagon; node != null; node = node.Next)
+            for (DLNode<WagonState> node = chain.Head; node != null; node = node.Next)
                 PlaceOnTrack(_wagons[node.Value.Id].View, node.Value.Distance);
         }
 
         private void PlaceOnTrack(Transform wagon, float distance)
         {
-            float progress = Mathf.Repeat(distance, _trackLength) / _trackLength;
+            float progress = Mathf.Repeat(distance, TrackLength) / TrackLength;
             _track.Evaluate(progress, out float3 position, out float3 forward, out float3 up);
             wagon.SetPositionAndRotation(position, Quaternion.LookRotation(forward, up));
         }

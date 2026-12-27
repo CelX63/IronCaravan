@@ -14,6 +14,7 @@ namespace Game.Simulation
         private TrainChain(DoublyLinkedList<WagonState> wagons) => _wagons = wagons;
 
         public DLNode<WagonState> Head => _wagons.Head;
+        public DLNode<WagonState> Tail => _wagons.Tail;
         public int Count => _wagons.Count;
 
         public DLNode<WagonState> Attach(WagonState wagon) => _wagons.AddLast(wagon);
@@ -24,6 +25,15 @@ namespace Game.Simulation
         public TrainChain Split(DLNode<WagonState> last) => new(_wagons.SplitAfter(last));
 
         public void Couple(TrainChain detached) => _wagons.Concat(detached._wagons);
+
+        public void MoveCoupling(TrainChain detached, int attachedCount)
+        {
+            Couple(detached);
+            DLNode<WagonState> last = Head;
+            for (int i = 1; i < attachedCount; i++)
+                last = last.Next;
+            detached.Couple(Split(last));
+        }
 
         public void Reverse() => _wagons.Reverse();
 
