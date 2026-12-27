@@ -1,0 +1,9 @@
+{
+    "name": "Game.Tests.PlayMode",
+    "rootNamespace": "Game.Tests",
+    "references": ["Game.Runtime", "Unity.InputSystem", "Unity.InputSystem.TestFramework", "Unity.Splines", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
+    "overrideReferences": true,
+    "precompiledReferences": ["nunit.framework.dll"],
+    "autoReferenced": false,
+    "defineConstraints": ["UNITY_INCLUDE_TESTS"]
+}

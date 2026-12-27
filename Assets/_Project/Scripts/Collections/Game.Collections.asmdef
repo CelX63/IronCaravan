@@ -1,0 +1,7 @@
+{
+    "name": "Game.Collections",
+    "rootNamespace": "Game.Collections",
+    "references": [],
+    "autoReferenced": false,
+    "noEngineReferences": true
+}
