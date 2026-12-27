@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1976edebbd8190f4fb99100e705110ae, type: 3}
+  m_Name: Station_SaltJunction
+  m_EditorClassIdentifier: Game.Runtime::Game.Runtime.StationDefinition
+  displayName: Salt Junction
+  platformCapacity: 8
+  arrivalInterval: 2
+  shortestPatience: 14
+  longestPatience: 26
+  telegramInterval: 5
+  telegrams:
+  - BLACK DEVOTION EXPECTED. STOP.
+  - SALT STORM CLOSES THE NORTH LINE. STOP.
+  - BANDITS SEEN NEAR THE CANYON. STOP.
+  - CONSORTIUM RAISES COAL PRICES. STOP.

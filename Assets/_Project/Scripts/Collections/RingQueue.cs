@@ -20,6 +20,16 @@ namespace Game.Collections
 
         public int Count => _count;
 
+        public T this[int index]
+        {
+            get
+            {
+                if (index < 0 || index >= _count)
+                    throw new ArgumentOutOfRangeException(nameof(index));
+                return _buffer[(_head + index) % _buffer.Length];
+            }
+        }
+
         public void Enqueue(T item)
         {
             if (_count == _buffer.Length)
