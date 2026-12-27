@@ -9,6 +9,27 @@ namespace Game.Tests
     public sealed class RingQueueTests
     {
         [Test]
+        public void Indexer_AfterWrap_ReadsFromTheHead()
+        {
+            var queue = new RingQueue<int>(3);
+            queue.Enqueue(1);
+            queue.Enqueue(2);
+            queue.Enqueue(3);
+            queue.Dequeue();
+            queue.Enqueue(4);
+            Assert.That(new[] { queue[0], queue[1], queue[2] }, Is.EqualTo(new[] { 2, 3, 4 }));
+        }
+
+        [TestCase(-1)]
+        [TestCase(1)]
+        public void Indexer_OutOfRange_Throws(int index)
+        {
+            var queue = new RingQueue<int>(4);
+            queue.Enqueue(1);
+            Assert.Throws<ArgumentOutOfRangeException>(() => _ = queue[index]);
+        }
+
+        [Test]
         public void Dequeue_ReturnsOldestFirst()
         {
             var queue = new RingQueue<int>(capacity: 4);
