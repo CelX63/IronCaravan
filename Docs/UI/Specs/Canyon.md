@@ -34,4 +34,4 @@ Durum: **kuruldu** (2026-12-28). Ayrı bir arayüz ekranı yok; bilgiyi kanyonda
 - [x] Kanyondan çıkıp dönünce raylar yerinde
 - [x] Hat bağlanınca OLD BRIDGE'e yola çıkılabiliyor
 - [x] 21:9 ve 4:3'te tabela ve kanyon görünüyor
-- [x] Update'te 0 B GC
+- [x] Her karede 0 B GC; yalnızca tabela yazısı değişirken küçük bir ayırma olur
