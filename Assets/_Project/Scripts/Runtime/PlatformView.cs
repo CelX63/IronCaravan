@@ -1,6 +1,5 @@
 using Game.Simulation;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 namespace Game.Runtime
 {
@@ -10,10 +9,8 @@ namespace Game.Runtime
 
         [Header("Data")]
         [SerializeField] private StationDefinition station;
-        [SerializeField] private WagonDefinition wagon;
         [SerializeField] private PassengerView passengerPrefab;
         [SerializeField] private PassengerView vipPrefab;
-        [SerializeField] private InputActionReference boardAction;
 
         [Header("Places")]
         [SerializeField] private Transform entrance;
@@ -28,12 +25,10 @@ namespace Game.Runtime
         private float _untilNextVip;
 
         public int WaitingCount => _queue.WaitingCount;
-        public int BoardedCount { get; private set; }
         public Vector3 EntrancePosition => entrance.position;
         public Vector3 WagonDoorPosition => wagonDoor.position;
         public Quaternion LineRotation => frontOfLine.rotation;
 
-        private bool HasFreeSeat => BoardedCount < wagon.Capacity;
         private bool HasFreePlace => _queue.WaitingCount < station.PlatformCapacity;
 
         private void Awake()
@@ -45,12 +40,6 @@ namespace Game.Runtime
             _untilNextVip = station.FirstVipArrival;
         }
 
-        private void OnEnable()
-        {
-            boardAction.action.performed += BoardNextPassenger;
-            boardAction.action.Enable();
-        }
-
         private void Update()
         {
             _queue.Tick(Time.deltaTime);
@@ -58,11 +47,7 @@ namespace Game.Runtime
             UpdateVipArrivals();
         }
 
-        private void OnDisable()
-        {
-            boardAction.action.performed -= BoardNextPassenger;
-            boardAction.action.Disable();
-        }
+        public bool TryBoard(out Passenger passenger) => _queue.TryBoard(out passenger);
 
         public Vector3 PlaceInLine(int place) =>
             frontOfLine.position - frontOfLine.forward * (place * placeSpacing);
@@ -99,12 +84,6 @@ namespace Game.Runtime
             PassengerView passenger = _passengers.Get();
             _queue.Arrive(passenger.Passenger, Random.Range(station.ShortestPatience, station.LongestPatience));
             passenger.Enter(this);
-        }
-
-        private void BoardNextPassenger(InputAction.CallbackContext _)
-        {
-            if (HasFreeSeat && _queue.TryBoard(out Passenger _))
-                BoardedCount++;
         }
     }
 }

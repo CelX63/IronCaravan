@@ -16,9 +16,10 @@ namespace Game.Tests
         public IEnumerator Esc_StopsTheTrainAndResumesIt()
         {
             yield return LoadWorld();
+            float start = Locomotive.Distance;
             Press(Keyboard.wKey);
             yield return new WaitForSeconds(0.5f);
-            Assert.That(Locomotive.Distance, Is.GreaterThan(0f));
+            Assert.That(Locomotive.Distance, Is.GreaterThan(start));
 
             yield return Tap(Keyboard.escapeKey);
             float pausedAt = Locomotive.Distance;
@@ -103,31 +104,30 @@ namespace Game.Tests
             Assert.That(Time.timeScale, Is.EqualTo(1f));
             Assert.That(FocusedButton, Is.EqualTo("StartButton"));
             yield return Tap(Keyboard.enterKey);
-            yield return WaitForScene(SceneNames.World);
+            yield return WaitForScene(SceneNames.Station);
             yield return Tap(Keyboard.escapeKey);
             Assert.That(InScene<GamePause>().IsPaused, Is.True);
         }
 
         [UnityTest]
-        public IEnumerator Station_StopsWhilePaused()
+        public IEnumerator Station_StopsWhilePausedAndReturnsToThePanel()
         {
-            yield return LoadScene(SceneNames.Station);
+            yield return LoadStation();
             PlatformView platform = InScene<PlatformView>();
-            yield return new WaitUntil(() => platform.WaitingCount > 0);
+            Assert.That(FocusedButton, Is.EqualTo("DepartButton"));
             yield return Tap(Keyboard.escapeKey);
-            yield return Tap(Keyboard.upArrowKey);
             Assert.That(platform.enabled, Is.False);
             Assert.That(Time.timeScale, Is.EqualTo(0f));
 
             yield return Tap(Keyboard.spaceKey);
             yield return Settle();
             Assert.That(platform.enabled, Is.True);
-            Assert.That(platform.BoardedCount, Is.EqualTo(0));
-            yield return Tap(Keyboard.spaceKey);
-            Assert.That(platform.BoardedCount, Is.EqualTo(1));
+            Assert.That(FocusedButton, Is.EqualTo("DepartButton"));
+            yield return Click("PauseButton");
+            Assert.That(InScene<GamePause>().IsPaused, Is.True);
         }
 
-        private static bool IsGameKey(string key) => key is "e" or "q" or "c" or "f" or "leftShift" or "1" or "2" or "r" or "z" or "y";
+        private static bool IsGameKey(string key) => key is "e" or "q" or "c" or "f" or "leftShift" or "r" or "z" or "y";
 
         private IEnumerator ClickCell(TrackEditorView editor, GridCell cell)
         {

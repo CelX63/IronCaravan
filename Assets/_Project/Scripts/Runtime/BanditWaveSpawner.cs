@@ -17,6 +17,7 @@ namespace Game.Runtime
         private WaveSchedule _schedule;
         private BanditView[] _riders = new BanditView[PoolCapacity];
         private int _nextCoupling;
+        private bool _isNextOnRight;
 
         public int RiderCount { get; private set; }
 
@@ -57,7 +58,8 @@ namespace Game.Runtime
             if (RiderCount == _riders.Length)
                 Array.Resize(ref _riders, RiderCount * 2);
             BanditView rider = _pool.Get();
-            rider.Enlist(train, transform.position);
+            rider.Enlist(train, _isNextOnRight);
+            _isNextOnRight = !_isNextOnRight;
             rider.Attack(waves[wave], _nextCoupling++ % train.WagonCount);
             _riders[RiderCount++] = rider;
         }

@@ -1,0 +1,89 @@
+using System;
+using Game.Simulation;
+using UnityEngine;
+
+namespace Game.Runtime
+{
+    public sealed class StationPresenter : MonoBehaviour, IGameScene
+    {
+        [Header("Station")]
+        [SerializeField] private BalanceDefinition balance;
+        [SerializeField] private PlatformView platform;
+        [SerializeField] private ParkedTrainView parkedTrain;
+
+        [Header("Screens")]
+        [SerializeField] private GameScreens screens;
+        [SerializeField] private UIScreen panelScreen;
+        [SerializeField] private StationPanelView panel;
+        [SerializeField] private UIScreen arrivalScreen;
+        [SerializeField] private ArrivalView arrival;
+        [SerializeField] private RouteMapPresenter routeMap;
+
+        private Expedition _expedition;
+
+        public event Action Finished;
+
+        public void Begin(Expedition expedition) => _expedition = expedition;
+
+        private void OnEnable()
+        {
+            panel.BoardRequested += BoardNextPassenger;
+            panel.DepartRequested += routeMap.Open;
+            panel.PauseRequested += screens.OpenPause;
+            arrival.EnterRequested += EnterStation;
+            routeMap.DepartRequested += Depart;
+        }
+
+        private void Start()
+        {
+            if (_expedition == null)
+                Begin(balance.CreateExpedition());
+            if (_expedition.Train.SeatCount == 0)
+                balance.AddWagonTo(_expedition, WagonKind.Armored);
+            routeMap.Begin(_expedition);
+            parkedTrain.Show(_expedition);
+            string city = balance.Map.StationName(_expedition.City.Index);
+            panel.ShowCity(city);
+            panel.Show(_expedition);
+            if (_expedition.HasArrived)
+                ShowArrival(city);
+            else
+                EnterStation();
+        }
+
+        private void Update() => _expedition.Storms.Tick(Time.deltaTime);
+
+        private void OnDisable()
+        {
+            panel.BoardRequested -= BoardNextPassenger;
+            panel.DepartRequested -= routeMap.Open;
+            panel.PauseRequested -= screens.OpenPause;
+            arrival.EnterRequested -= EnterStation;
+            routeMap.DepartRequested -= Depart;
+        }
+
+        private void ShowArrival(string city)
+        {
+            arrival.Show(city, _expedition);
+            screens.ShowHome(arrivalScreen);
+        }
+
+        private void EnterStation() => screens.ShowHome(panelScreen);
+
+        private void BoardNextPassenger()
+        {
+            if (!_expedition.Train.HasFreeSeat || !platform.TryBoard(out Passenger passenger))
+                return;
+            _expedition.Train.TryBoard(passenger.IsVip);
+            parkedTrain.OpenDoor(_expedition);
+            panel.Show(_expedition);
+        }
+
+        private void Depart()
+        {
+            screens.CloseForGood();
+            _expedition.Depart();
+            Finished?.Invoke();
+        }
+    }
+}

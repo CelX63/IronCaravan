@@ -1,5 +1,7 @@
 using System.Collections;
 using Game.Runtime;
+using Game.Simulation;
+using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
@@ -39,6 +41,15 @@ namespace Game.Tests
             yield return SceneManager.LoadSceneAsync(scene);
             yield return Settle();
         }
+
+        protected IEnumerator LoadStation(params WagonKind[] wagons)
+        {
+            Expedition = CreateExpedition(wagons.Length > 0 ? wagons : new[] { WagonKind.Armored, WagonKind.Cargo });
+            yield return LoadGameScene(SceneNames.Station);
+            yield return Settle();
+        }
+
+        protected static string Label(string objectName) => InScene<TMP_Text>(objectName).text;
 
         protected static IEnumerator WaitForScene(string scene)
         {

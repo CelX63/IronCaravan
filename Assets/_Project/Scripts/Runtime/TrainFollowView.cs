@@ -14,6 +14,7 @@ namespace Game.Runtime
 
         [SerializeField, Min(0.1f)] private float spacing = 2.35f;
         [SerializeField, Min(0f)] private float detachedFriction = 3f;
+        [SerializeField, Min(2)] private int longestTrain = 12;
 
         private TrainWagon[] _wagons = new TrainWagon[InitialCapacity];
         private int _registeredCount;
@@ -39,7 +40,7 @@ namespace Game.Runtime
         private void Start()
         {
             TrackLength = _track.CalculateLength();
-            Caravan = new Caravan(TrackLength, spacing, detachedFriction);
+            Caravan = new Caravan(TrackLength, spacing, detachedFriction, longestTrain);
             Caravan.Train.Attach(Register(transform, null));
         }
 
@@ -49,6 +50,12 @@ namespace Game.Runtime
                 FollowLocomotive();
             PlaceWagons(Caravan.Train);
             PlaceWagons(Caravan.Detached);
+        }
+
+        public void SettleOnTrack()
+        {
+            Caravan.Advance(_locomotive.Distance, _locomotive.Speed, 0f);
+            Rebuilt?.Invoke();
         }
 
         public void Attach(Transform wagon, WagonDefinition definition)
@@ -75,13 +82,12 @@ namespace Game.Runtime
                 ahead.Value.Distance - spacing / 2f);
         }
 
-        public Vector3 PlaceBeside(float distance, Vector3 trackCenter, float offset)
+        public Vector3 PlaceBeside(float distance, float offset)
         {
             float progress = Mathf.Repeat(distance, TrackLength) / TrackLength;
             _track.Evaluate(progress, out float3 position, out float3 forward, out float3 up);
             float3 side = math.normalize(math.cross(up, forward));
-            float outward = math.sign(math.dot(side, position - (float3)trackCenter));
-            return position + side * (outward * offset);
+            return position + side * offset;
         }
 
         public bool TryCut(int wagonsKept) => IsWhole && Caravan.TryCut(wagonsKept);

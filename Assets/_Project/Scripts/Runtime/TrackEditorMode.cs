@@ -17,12 +17,6 @@ namespace Game.Runtime
             toggleAction.action.Enable();
         }
 
-        private void Start()
-        {
-            if (WorldEntry.TakeTrackEditorRequest())
-                SwitchMode();
-        }
-
         private void OnDisable()
         {
             toggleAction.action.performed -= Toggle;

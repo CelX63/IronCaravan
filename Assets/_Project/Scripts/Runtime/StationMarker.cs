@@ -13,6 +13,7 @@ namespace Game.Runtime
         [SerializeField] private Image faceLight;
         [SerializeField] private Image ring;
         [SerializeField] private Image ringGap;
+        [SerializeField] private Image trainIcon;
 
         [Header("Looks")]
         [SerializeField] private int station;
@@ -39,12 +40,38 @@ namespace Game.Runtime
             Chosen?.Invoke(station);
         }
 
-        public void Show(bool isOnRoute, bool isDestination)
+        public void Show(bool isOnRoute, bool isDestination, bool isCity)
         {
+            interactable = !isCity;
+            trainIcon.enabled = isCity;
             _isMarked = isOnRoute || isDestination;
             ring.enabled = isDestination;
             ringGap.enabled = isDestination;
             PaintFace();
+        }
+
+        public override Selectable FindSelectableOnUp()
+        {
+            Selectable next = base.FindSelectableOnUp();
+            return IsCity(next) ? next.FindSelectableOnUp() : next;
+        }
+
+        public override Selectable FindSelectableOnDown()
+        {
+            Selectable next = base.FindSelectableOnDown();
+            return IsCity(next) ? next.FindSelectableOnDown() : next;
+        }
+
+        public override Selectable FindSelectableOnLeft()
+        {
+            Selectable next = base.FindSelectableOnLeft();
+            return IsCity(next) ? next.FindSelectableOnLeft() : next;
+        }
+
+        public override Selectable FindSelectableOnRight()
+        {
+            Selectable next = base.FindSelectableOnRight();
+            return IsCity(next) ? next.FindSelectableOnRight() : next;
         }
 
         protected override void DoStateTransition(SelectionState state, bool instant)
@@ -53,6 +80,8 @@ namespace Game.Runtime
             _isHovered = state == SelectionState.Highlighted;
             PaintFace();
         }
+
+        private static bool IsCity(Selectable next) => next is StationMarker && !next.IsInteractable();
 
         private void PaintFace()
         {

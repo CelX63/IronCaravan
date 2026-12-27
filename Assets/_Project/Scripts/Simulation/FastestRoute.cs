@@ -10,6 +10,7 @@ namespace Game.Simulation
         private readonly RoutePlanner _planner;
         private readonly ArrayStack<StationId> _found;
         private readonly StationId[] _stops;
+        private readonly int[] _lines;
         private readonly bool[] _hasStation;
         private readonly bool[] _hasLine;
 
@@ -20,6 +21,7 @@ namespace Game.Simulation
             _planner = new RoutePlanner(map, weather);
             _found = new ArrayStack<StationId>(map.StationCount);
             _stops = new StationId[map.StationCount];
+            _lines = new int[map.StationCount];
             _hasStation = new bool[map.StationCount];
             _hasLine = new bool[map.LineCount];
         }
@@ -31,6 +33,8 @@ namespace Game.Simulation
         public StationId StopAt(int index) => _stops[index];
 
         public float TimeAt(int index) => _planner.DistanceTo(_stops[index]);
+
+        public int LineAt(int leg) => _lines[leg];
 
         public bool HasStation(int station) => _hasStation[station];
 
@@ -50,7 +54,11 @@ namespace Game.Simulation
         private void AddStop(StationId stop)
         {
             if (StopCount > 0)
-                _hasLine[FastestLineBetween(_stops[StopCount - 1], stop)] = true;
+            {
+                int line = FastestLineBetween(_stops[StopCount - 1], stop);
+                _lines[StopCount - 1] = line;
+                _hasLine[line] = true;
+            }
             _hasStation[stop.Index] = true;
             _stops[StopCount++] = stop;
         }

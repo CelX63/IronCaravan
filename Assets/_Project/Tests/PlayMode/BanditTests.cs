@@ -92,13 +92,12 @@ namespace Game.Tests
             yield return WaitUntil(() => _spawner.RiderCount > 0);
             BanditAim aim = _spawner.GetComponentInChildren<BanditAim>();
             Coupling coupling = Train.CouplingAt(0);
-            Vector3 center = _spawner.transform.position;
-            aim.transform.position = Train.PlaceBeside(coupling.Distance, center, 3f);
+            aim.transform.position = Train.PlaceBeside(coupling.Distance, 3f);
             Assert.That(aim.HasClearShot(coupling), Is.True);
 
             GameObject obstacle = GameObject.CreatePrimitive(PrimitiveType.Cube);
             obstacle.layer = Locomotive.gameObject.layer;
-            obstacle.transform.position = Train.PlaceBeside(coupling.Distance, center, 2f) + Vector3.up * 0.5f;
+            obstacle.transform.position = Train.PlaceBeside(coupling.Distance, 2f) + Vector3.up * 0.5f;
             Physics.SyncTransforms();
             Assert.That(aim.HasClearShot(coupling), Is.False);
         }
@@ -116,12 +115,10 @@ namespace Game.Tests
 
         private IEnumerator LoadTrain(int wagons)
         {
-            yield return LoadWorld();
+            yield return LoadWorld(CargoWagons(wagons));
             foreach (GameObject root in SceneManager.GetActiveScene().GetRootGameObjects())
                 if (root.TryGetComponent(out BanditWaveSpawner spawner))
                     _spawner = spawner;
-            for (int i = 0; i < wagons; i++)
-                yield return Tap(Keyboard.digit1Key);
             Time.captureDeltaTime = FrameTime;
         }
 

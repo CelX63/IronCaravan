@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 930d2e2c90b9285419b4a7a30c72fc53, type: 3}
+  m_Name: Balance
+  m_EditorClassIdentifier: Game.Runtime::Game.Runtime.BalanceDefinition
+  map: {fileID: 11400000, guid: fec5e6ad151946c4489ff9a8a33fdd91, type: 2}
+  storms:
+  - {fileID: 11400000, guid: 0c1da8eebdd79b54490768d32e6af30a, type: 2}
+  - {fileID: 11400000, guid: 82433f9d92eed0449a9abc9799e0a887, type: 2}
+  - {fileID: 11400000, guid: 9e82f38e8711044449e3466375ad832c, type: 2}
+  linesWithoutTrack: 08000000090000000a000000i
+  startGold: 100
+  startWagons: 0100000000000000i
+  farePerMinute: 1
+  vipMultiplier: 5
+  metersPerMinute: 12
+  cargoWagon: {fileID: 11400000, guid: 3ce55961de45a484687aaf936ae2df5d, type: 2}
+  armoredWagon: {fileID: 11400000, guid: 1910978b9baaa7848bfd780de449b4b9, type: 2}

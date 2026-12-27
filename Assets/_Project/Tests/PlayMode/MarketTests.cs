@@ -1,5 +1,6 @@
 using System.Collections;
 using Game.Runtime;
+using Game.Simulation;
 using NUnit.Framework;
 using TMPro;
 using UnityEngine;
@@ -144,11 +145,10 @@ namespace Game.Tests
 
         private IEnumerator OpenMarket(int cargoWagons, int armoredWagons)
         {
-            yield return LoadWorld();
-            for (int i = 0; i < cargoWagons; i++)
-                yield return Tap(Keyboard.digit1Key);
+            var wagons = new WagonKind[armoredWagons + cargoWagons];
             for (int i = 0; i < armoredWagons; i++)
-                yield return Tap(Keyboard.digit2Key);
+                wagons[i] = WagonKind.Armored;
+            yield return LoadWorld(wagons);
             yield return Tap(Keyboard.mKey);
             yield return Settle();
         }
@@ -178,8 +178,6 @@ namespace Game.Tests
             Transform wagon = InScene<Transform>(prefab + "(Clone)");
             return Vector3.Distance(Locomotive.transform.position, wagon.position) < 3f;
         }
-
-        private static string Label(string objectName) => InScene<TMP_Text>(objectName).text;
 
         private static TMP_Text LabelIn(Component row, string objectName)
         {

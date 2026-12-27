@@ -41,6 +41,16 @@ namespace Game.Tests
         }
 
         [UnityTest]
+        public IEnumerator RewindBeforeMoving_KeepsTheTrainAtTheStart()
+        {
+            yield return LoadTrain();
+            float start = Locomotive.Distance;
+            yield return Rewind(0.3f);
+            Assert.That(Train.Caravan.Train.Head.Value.Distance, Is.EqualTo(start).Within(Tolerance));
+            Assert.That(Locomotive.Distance, Is.EqualTo(start).Within(Tolerance));
+        }
+
+        [UnityTest]
         public IEnumerator ReleasingRewind_ContinuesTheJourney()
         {
             yield return LoadTrain();
@@ -61,7 +71,6 @@ namespace Game.Tests
             yield return LoadTrain();
             Assert.That(Train.TryCut(wagonsKept: 1), Is.True);
             Assert.That(Train.IsWhole, Is.False);
-            yield return Tap(Keyboard.digit1Key);
             Assert.That(Train.WagonCount, Is.EqualTo(1));
 
             Press(Keyboard.wKey);
@@ -80,7 +89,7 @@ namespace Game.Tests
             yield return LoadTrain();
             yield return new WaitForSeconds(0.5f);
             Assert.That(Compass.RecordedSeconds, Is.GreaterThan(0.3f));
-            yield return Tap(Keyboard.digit1Key);
+            AttachCargoWagon();
             Assert.That(Compass.RecordedSeconds, Is.LessThan(0.3f));
             yield return Rewind(0.5f);
             Assert.That(Train.WagonCount, Is.EqualTo(4));
@@ -102,9 +111,7 @@ namespace Game.Tests
 
         private IEnumerator LoadTrain()
         {
-            yield return LoadWorld();
-            for (int i = 0; i < 3; i++)
-                yield return Tap(Keyboard.digit1Key);
+            yield return LoadWorld(CargoWagons(3));
         }
 
         private IEnumerator Rewind(float seconds)

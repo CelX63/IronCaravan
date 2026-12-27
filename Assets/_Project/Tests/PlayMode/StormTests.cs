@@ -30,10 +30,11 @@ namespace Game.Tests
         public IEnumerator Storm_StartsOnTimeSlowsTheTrainAndPasses()
         {
             yield return LoadStorm();
+            float start = Time.time + StormStart;
+            yield return new WaitForSeconds(StormStart - 5f);
             Press(Keyboard.wKey);
-            yield return new WaitForSeconds(5f);
+            yield return new WaitForSeconds(4f);
             float clearSpeed = Locomotive.Speed;
-            float start = Time.time - 5f + StormStart;
             yield return WaitUntil(() => _clock.IsStorming);
             Assert.That(Time.time, Is.EqualTo(start).Within(TimeTolerance));
             Assert.That(_salt.isPlaying, Is.True);
@@ -79,9 +80,10 @@ namespace Game.Tests
 
         private IEnumerator LoadStorm()
         {
+            Destination = IronGate;
             yield return LoadWorld();
             foreach (GameObject root in SceneManager.GetActiveScene().GetRootGameObjects())
-                if (root.TryGetComponent(out StormClock clock))
+                if (root.GetComponentInChildren<StormClock>() is { } clock)
                     _clock = clock;
             _salt = _clock.GetComponentInChildren<ParticleSystem>();
             Time.captureDeltaTime = FrameTime;

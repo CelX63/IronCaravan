@@ -32,10 +32,10 @@ namespace Game.Runtime
             _lane = new BanditLane(rideDistance);
         }
 
-        public void Enlist(TrainFollowView train, Vector3 trackCenter)
+        public void Enlist(TrainFollowView train, bool isOnRight)
         {
             _train = train;
-            _lane.RunBeside(train, trackCenter);
+            _lane.RunBeside(train, isOnRight);
         }
 
         public void Attack(WaveDefinition wave, int couplingIndex)
