@@ -472,7 +472,7 @@ MonoBehaviour:
       m_Height: 28
       m_HorizontalBearingX: 0
       m_HorizontalBearingY: 28
-      m_HorizontalAdvance: 24
+      m_HorizontalAdvance: 16
     m_GlyphRect:
       m_X: 68
       m_Y: 357

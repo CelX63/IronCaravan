@@ -5,6 +5,7 @@ using Game.Runtime;
 using Unity.Mathematics;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Controls;
 using UnityEngine.SceneManagement;
 using UnityEngine.Splines;
 
@@ -42,6 +43,14 @@ namespace Game.Tests
         {
             float3 local = Track.transform.InverseTransformPoint(position);
             return SplineUtility.GetNearestPoint(Track.Spline, local, out _, out _);
+        }
+
+        protected IEnumerator Tap(ButtonControl button)
+        {
+            Press(button);
+            yield return null;
+            Release(button);
+            yield return null;
         }
 
         protected static Action MessageOf(MonoBehaviour component, string message)

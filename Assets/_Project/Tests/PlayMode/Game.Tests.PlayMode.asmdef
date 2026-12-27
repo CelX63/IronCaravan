@@ -1,7 +1,7 @@
 {
     "name": "Game.Tests.PlayMode",
     "rootNamespace": "Game.Tests",
-    "references": ["Game.Runtime", "Game.Simulation", "Unity.TextMeshPro", "Unity.InputSystem", "Unity.InputSystem.TestFramework", "Unity.Splines", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
+    "references": ["Game.Runtime", "Game.Simulation", "Unity.TextMeshPro", "UnityEngine.UI", "Unity.InputSystem", "Unity.InputSystem.TestFramework", "Unity.Splines", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
     "overrideReferences": true,
     "precompiledReferences": ["nunit.framework.dll"],
     "autoReferenced": false,

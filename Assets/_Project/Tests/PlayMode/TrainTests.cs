@@ -77,12 +77,7 @@ namespace Game.Tests
         private IEnumerator Tap(ButtonControl key, int times)
         {
             for (int i = 0; i < times; i++)
-            {
-                Press(key);
-                yield return null;
-                Release(key);
-                yield return null;
-            }
+                yield return Tap(key);
         }
 
         private static Transform[] FindWagons(string prefabName, int expectedCount)

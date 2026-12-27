@@ -1,0 +1,79 @@
+using System.Collections;
+using Game.Runtime;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
+
+namespace Game.Tests
+{
+    public abstract class MenuTestFixture : WorldTestFixture
+    {
+        private const float MotionTime = 0.5f;
+
+        protected Mouse Mouse { get; private set; }
+
+        protected static string FocusedButton
+        {
+            get
+            {
+                GameObject selected = EventSystem.current.currentSelectedGameObject;
+                return selected == null ? null : selected.name;
+            }
+        }
+
+        public override void Setup()
+        {
+            base.Setup();
+            Mouse = InputSystem.AddDevice<Mouse>();
+        }
+
+        public override void TearDown()
+        {
+            Time.timeScale = 1f;
+            base.TearDown();
+        }
+
+        protected static IEnumerator LoadScene(string scene)
+        {
+            yield return SceneManager.LoadSceneAsync(scene);
+            yield return Settle();
+        }
+
+        protected static IEnumerator WaitForScene(string scene)
+        {
+            float deadline = Time.realtimeSinceStartup + 30f;
+            while (SceneManager.GetActiveScene().name != scene && Time.realtimeSinceStartup < deadline)
+                yield return null;
+            yield return Settle();
+        }
+
+        protected static IEnumerator Settle()
+        {
+            yield return new WaitForSecondsRealtime(MotionTime);
+        }
+
+        protected static T InScene<T>(string objectName = null) where T : Component
+        {
+            foreach (GameObject root in SceneManager.GetActiveScene().GetRootGameObjects())
+                foreach (T component in root.GetComponentsInChildren<T>(true))
+                    if (objectName == null || component.name == objectName)
+                        return component;
+            return null;
+        }
+
+        protected IEnumerator Hover(string button)
+        {
+            var rect = (RectTransform)InScene<MenuButton>(button).transform;
+            Set(Mouse.position, (Vector2)rect.TransformPoint(rect.rect.center));
+            yield return null;
+            yield return null;
+        }
+
+        protected IEnumerator Click(string button)
+        {
+            yield return Hover(button);
+            yield return Tap(Mouse.leftButton);
+        }
+    }
+}
