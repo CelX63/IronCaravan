@@ -14,8 +14,10 @@ namespace Game.Runtime
         private LocomotiveController _locomotive;
         private TrainFollowView _train;
         private TimeCompass _compass;
+        private int _recordsSinceCut;
 
         public float RecordedSeconds => _compass.Count * Time.fixedDeltaTime;
+        public bool CanRejoinWagons => _train.Caravan.IsBroken && _recordsSinceCut < _compass.Count;
 
         private void Awake()
         {
@@ -41,7 +43,7 @@ namespace Game.Runtime
             if (_locomotive.IsHeld)
                 Rewind();
             else
-                _compass.Record(_train.Caravan);
+                Record();
         }
 
         private void OnDisable()
@@ -51,11 +53,19 @@ namespace Game.Runtime
             _locomotive.IsHeld = false;
         }
 
+        private void Record()
+        {
+            _compass.Record(_train.Caravan);
+            _recordsSinceCut = _train.Caravan.IsBroken ? _recordsSinceCut + 1 : 0;
+        }
+
         private void Rewind()
         {
             Caravan caravan = _train.Caravan;
-            if (_compass.TryRewind(caravan))
-                _locomotive.Restore(caravan.Train.Head.Value.Distance, caravan.Speed);
+            if (!_compass.TryRewind(caravan))
+                return;
+            _recordsSinceCut = Mathf.Max(0, _recordsSinceCut - 1);
+            _locomotive.Restore(caravan.Train.Head.Value.Distance, caravan.Speed);
         }
 
         private void ForgetJourney() => _compass.Clear();

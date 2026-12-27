@@ -41,7 +41,7 @@ Ekran oranı kuralı `Market` ile aynıdır (Canvas Scaler: Expand).
 - 10.000 tüccar listelenir (PDF: "10,000+ row leaderboard").
 - Sıra kâra göre azalandır, eşitlikte ada göre.
 - Yalnızca görünen 8 satır çizilir; kaydırınca aynı satırların yazısı değişir.
-- Liste her açılışta en üstten başlar.
+- Liste oyuncunun satırında açılır.
 
 ## Gezinme
 - Tek düğme BACK, odak hep ondadır. Enter veya Space seçer, Esc önceki ekrana döner.
@@ -55,7 +55,7 @@ Ekran oranı kuralı `Market` ile aynıdır (Canvas Scaler: Expand).
 | Alan | Kaynak |
 |---|---|
 | Tüccar adı ve kârı | Örnek veri: ad listesi ve sıra numarası (KEMAL 0417), sabit tohumla üretilen kâr |
-| Oyuncu | NEVRA, sabit örnek kâr. Satış olmadığı için oynadıkça değişmez |
+| Oyuncu | NEVRA; kâr = biletler + mal satışı − mal alışı (`Expedition.Profit`). Atölye harcaması kârdan düşmez |
 | Sıra | `MarketBoard.RankTraders` |
 
 ## Erişilebilirlik

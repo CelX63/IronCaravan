@@ -1,3 +1,5 @@
+using System;
+using Game.Simulation;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -5,37 +7,45 @@ namespace Game.Runtime
 {
     public sealed class TrackEditorMode : MonoBehaviour
     {
-        [SerializeField] private InputActionReference toggleAction;
+        [SerializeField] private InputActionReference backAction;
+        [SerializeField] private TrackEditorView editor;
         [SerializeField] private Behaviour[] journeyBehaviours;
         [SerializeField] private Behaviour[] editorBehaviours;
 
-        public bool IsEditing { get; private set; }
+        private Expedition _expedition;
 
-        private void OnEnable()
-        {
-            toggleAction.action.performed += Toggle;
-            toggleAction.action.Enable();
-        }
+        public event Action Left;
 
-        private void Start()
+        public bool IsEditing => editor.enabled;
+
+        public void Open(Expedition expedition)
         {
-            if (WorldEntry.TakeTrackEditorRequest())
-                SwitchMode();
+            _expedition = expedition;
+            editor.Begin(expedition.Canyon);
+            SetEnabled(journeyBehaviours, false);
+            SetEnabled(editorBehaviours, true);
+            editor.MapChanged += FinishWhenConnected;
+            backAction.action.performed += Leave;
+            backAction.action.Enable();
         }
 
         private void OnDisable()
         {
-            toggleAction.action.performed -= Toggle;
-            toggleAction.action.Disable();
+            editor.MapChanged -= FinishWhenConnected;
+            backAction.action.performed -= Leave;
         }
 
-        private void Toggle(InputAction.CallbackContext _) => SwitchMode();
-
-        private void SwitchMode()
+        private void FinishWhenConnected()
         {
-            IsEditing = !IsEditing;
-            SetEnabled(journeyBehaviours, !IsEditing);
-            SetEnabled(editorBehaviours, IsEditing);
+            if (_expedition.TryOpenCanyon())
+                editor.enabled = false;
+        }
+
+        private void Leave(InputAction.CallbackContext _)
+        {
+            enabled = false;
+            editor.enabled = false;
+            Left?.Invoke();
         }
 
         private static void SetEnabled(Behaviour[] behaviours, bool isEnabled)

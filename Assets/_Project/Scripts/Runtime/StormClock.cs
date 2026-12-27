@@ -9,31 +9,33 @@ namespace Game.Runtime
         private const float ClearFactor = 1f;
 
         [SerializeField] private LocomotiveController locomotive;
-        [SerializeField] private StormDefinition[] storms;
-        [SerializeField] private RouteMapDefinition map;
-        [SerializeField, Min(0)] private int currentLine;
+        [SerializeField, Min(1f)] private float slowestFactor = 3f;
 
-        private StormSchedule _schedule;
+        private Expedition _expedition;
+        private Journey _journey;
 
         public event Action<bool> StormChanged;
 
-        public Weather Weather { get; private set; }
-        public bool IsStorming => Weather.FactorOn(currentLine) > ClearFactor;
+        public bool IsStorming { get; private set; }
 
-        private void Awake()
+        public void Begin(Expedition expedition)
         {
-            Weather = new Weather(map.LineCount);
-            _schedule = new StormSchedule(Weather, Array.ConvertAll(storms, storm => storm.CreateStorm()));
+            _expedition = expedition;
+            _journey = expedition.Journey;
         }
 
         private void Update()
         {
-            bool wasStorming = IsStorming;
-            if (locomotive.IsHeld || !_schedule.Tick(Time.deltaTime))
+            if (locomotive.IsHeld)
                 return;
-            locomotive.TravelTimeFactor = Weather.FactorOn(currentLine);
-            if (IsStorming != wasStorming)
-                StormChanged?.Invoke(IsStorming);
+            _expedition.Storms.Tick(Time.deltaTime);
+            float factor = Mathf.Min(_expedition.Weather.FactorOn(_journey.CurrentLine), slowestFactor);
+            locomotive.TravelTimeFactor = factor;
+            bool isStorming = factor > ClearFactor;
+            if (isStorming == IsStorming)
+                return;
+            IsStorming = isStorming;
+            StormChanged?.Invoke(isStorming);
         }
     }
 }

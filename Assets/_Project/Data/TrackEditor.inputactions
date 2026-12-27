@@ -173,34 +173,6 @@
                     "isPartOfComposite": true
                 }
             ]
-        },
-        {
-            "name": "Mode",
-            "id": "b82c11d4-61af-5a08-9a7f-4da9c22412f4",
-            "actions": [
-                {
-                    "name": "Toggle",
-                    "type": "Button",
-                    "id": "37fbe33f-fe70-5137-addf-735f767800ac",
-                    "expectedControlType": "Button",
-                    "processors": "",
-                    "interactions": "",
-                    "initialStateCheck": false
-                }
-            ],
-            "bindings": [
-                {
-                    "name": "",
-                    "id": "ec86d419-0085-58ec-8570-262d397abccf",
-                    "path": "<Keyboard>/t",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "Keyboard&Mouse",
-                    "action": "Toggle",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                }
-            ]
         }
     ],
     "controlSchemes": [

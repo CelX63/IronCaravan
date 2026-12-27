@@ -11,16 +11,19 @@ namespace Game.Runtime
         [SerializeField] private InputActionReference moveAction;
         [SerializeField, Min(0f)] private float maxSpeed = 4f;
         [SerializeField, Min(0f)] private float acceleration = 2f;
+        [SerializeField, Min(0f)] private float reverseRoom = 1f;
 
         private SplineAnimate _splineAnimate;
         private WagonState _state;
         private float _trackLength;
+        private float _start;
         private float _speed;
 
         public float Distance => _state.Distance;
         public float Speed => _speed;
         public bool IsHeld { get; set; }
         public float TravelTimeFactor { get; set; } = 1f;
+        public float PowerFactor { get; set; } = 1f;
 
         private void Awake() => _splineAnimate = GetComponent<SplineAnimate>();
 
@@ -38,6 +41,12 @@ namespace Game.Runtime
 
         private void OnDisable() => moveAction.action.Disable();
 
+        public void StartFrom(float distance)
+        {
+            _start = distance - reverseRoom;
+            Restore(distance, 0f);
+        }
+
         public void Restore(float distance, float speed)
         {
             _speed = speed;
@@ -47,13 +56,15 @@ namespace Game.Runtime
         private void UpdateSpeed()
         {
             float throttle = moveAction.action.ReadValue<Vector2>().y;
-            float targetSpeed = throttle * maxSpeed / TravelTimeFactor;
+            float targetSpeed = throttle * maxSpeed * PowerFactor / TravelTimeFactor;
             _speed = Mathf.MoveTowards(_speed, targetSpeed, acceleration * Time.deltaTime);
         }
 
         private void Place(float distance)
         {
-            _state.Distance = Mathf.Repeat(distance, _trackLength);
+            _state.Distance = Mathf.Clamp(distance, _start, _trackLength);
+            if (!Mathf.Approximately(_state.Distance, distance))
+                _speed = 0f;
             _splineAnimate.NormalizedTime = _state.Distance / _trackLength;
         }
     }

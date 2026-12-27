@@ -62,7 +62,7 @@ Canvas:
   m_AdditionalShaderChannelsFlag: 0
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
-  m_SortingOrder: 0
+  m_SortingOrder: 2
   m_TargetDisplay: 0
 --- !u!114 &3032637346221518051
 MonoBehaviour:
@@ -152,10 +152,6 @@ MonoBehaviour:
   mapScreen: {fileID: 1271371824419772894}
   view: {fileID: 5608462583907557300}
   screens: {fileID: 0}
-  train: {fileID: 0}
-  editorMode: {fileID: 0}
-  stormClock: {fileID: 0}
-  openAction: {fileID: 1480020735045685526, guid: e0b020069fd0c5341928375a935676f5, type: 3}
   map: {fileID: 11400000, guid: fec5e6ad151946c4489ff9a8a33fdd91, type: 2}
 --- !u!1001 &6342971278830282446
 PrefabInstance:

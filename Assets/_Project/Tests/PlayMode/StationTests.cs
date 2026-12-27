@@ -6,7 +6,6 @@ using Game.Runtime;
 using NUnit.Framework;
 using TMPro;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.TestTools.Constraints;
@@ -14,36 +13,22 @@ using Is = UnityEngine.TestTools.Constraints.Is;
 
 namespace Game.Tests
 {
-    public sealed class StationTests : InputTestFixture
+    public sealed class StationTests : MenuTestFixture
     {
-        private const string StationScene = "Station";
         private const float FastForward = 8f;
         private const float Timeout = 60f;
         private const float PlaceTolerance = 0.001f;
         private const int WagonSeats = 8;
         private const int PlatformPlaces = 8;
 
-        private Keyboard _keyboard;
         private PlatformView _platform;
         private TelegraphFeed _telegraph;
         private TMP_Text _board;
 
-        public override void Setup()
-        {
-            base.Setup();
-            _keyboard = InputSystem.AddDevice<Keyboard>();
-        }
-
-        public override void TearDown()
-        {
-            Time.timeScale = 1f;
-            base.TearDown();
-        }
-
         [UnityTest]
         public IEnumerator Passengers_LineUpInArrivalOrder()
         {
-            yield return LoadStation();
+            yield return OpenStation();
             yield return WaitFor(() => _platform.WaitingCount == 3);
             yield return new WaitForSeconds(6f);
 
@@ -53,24 +38,24 @@ namespace Game.Tests
         }
 
         [UnityTest]
-        public IEnumerator BoardKey_SendsTheFirstPassengerToTheWagon()
+        public IEnumerator BoardButton_SendsTheFirstPassengerToTheWagon()
         {
-            yield return LoadStation();
+            yield return OpenStation();
             yield return WaitFor(() => _platform.WaitingCount == 2);
             PassengerView first = ActivePassengers().Find(view => view.Passenger.Place == 0);
 
             yield return TapBoard();
 
-            Assert.That(_platform.BoardedCount, Is.EqualTo(1));
+            Assert.That(Expedition.Train.TravellerCount, Is.EqualTo(1));
             Assert.That(first.Passenger.IsInLine, Is.False);
             Assert.That(first.Passenger.IsCancelled, Is.False);
             yield return WaitFor(() => first.transform.position == _platform.WagonDoorPosition || !first.isActiveAndEnabled);
         }
 
         [UnityTest]
-        public IEnumerator BoardKey_StopsWhenTheWagonIsFull()
+        public IEnumerator BoardButton_StopsWhenTheWagonIsFull()
         {
-            yield return LoadStation();
+            yield return OpenStation();
             for (int i = 0; i < WagonSeats; i++)
             {
                 yield return WaitFor(() => _platform.WaitingCount > 0);
@@ -79,14 +64,17 @@ namespace Game.Tests
             yield return WaitFor(() => _platform.WaitingCount > 0);
             yield return TapBoard();
 
-            Assert.That(_platform.BoardedCount, Is.EqualTo(WagonSeats));
+            Assert.That(Expedition.Train.TravellerCount, Is.EqualTo(WagonSeats));
             Assert.That(_platform.WaitingCount, Is.GreaterThan(0));
+            Assert.That(InScene<MenuButton>("BoardButton").interactable, Is.False);
+            Assert.That(FocusedButton, Is.EqualTo("DepartButton"));
+            Assert.That(Label("PASSENGERSValue"), Is.EqualTo("8 OF 8"));
         }
 
         [UnityTest]
         public IEnumerator ImpatientPassengers_WalkAwayAndReturnToThePool()
         {
-            yield return LoadStation();
+            yield return OpenStation();
             int pooled = _platform.GetComponentsInChildren<PassengerView>(true).Length;
             PassengerView leaver = null;
             yield return WaitFor(() => (leaver = ActivePassengers().Find(view => view.Passenger.IsCancelled)) != null);
@@ -99,7 +87,7 @@ namespace Game.Tests
         [UnityTest]
         public IEnumerator Governor_JumpsTheLineAndBoardsFirst()
         {
-            yield return LoadStation();
+            yield return OpenStation();
             PassengerView governor = null;
             yield return WaitFor(() => (governor = FindGovernor()) != null);
             PassengerView first = ActivePassengers().Find(view => !view.Passenger.IsVip && view.Passenger.Place == 1);
@@ -116,7 +104,7 @@ namespace Game.Tests
         [UnityTest]
         public IEnumerator Governor_LeavesWhenKeptWaitingAndComesBack()
         {
-            yield return LoadStation();
+            yield return OpenStation();
             PassengerView governor = null;
             yield return WaitFor(() => (governor = FindGovernor()) != null);
             yield return WaitFor(() => governor.Passenger.IsCancelled);
@@ -127,7 +115,7 @@ namespace Game.Tests
         [UnityTest]
         public IEnumerator Telegrams_ArriveOneByOneInOrder()
         {
-            yield return LoadStation();
+            yield return OpenStation();
             var received = new List<string>();
             _telegraph.MessageArrived += received.Add;
             _telegraph.Send("FIRST");
@@ -144,7 +132,7 @@ namespace Game.Tests
         [UnityTest]
         public IEnumerator Updates_DoNotAllocate()
         {
-            yield return LoadStation();
+            yield return OpenStation();
             yield return WaitFor(() => _platform.WaitingCount == 3);
             Action updatePlatform = UpdateOf(_platform);
             Action updateTelegraph = UpdateOf(_telegraph);
@@ -158,9 +146,9 @@ namespace Game.Tests
             Assert.That(() => updatePassenger(), Is.Not.AllocatingGCMemory());
         }
 
-        private IEnumerator LoadStation()
+        private IEnumerator OpenStation()
         {
-            yield return SceneManager.LoadSceneAsync(StationScene);
+            yield return LoadStation();
             foreach (GameObject root in SceneManager.GetActiveScene().GetRootGameObjects())
             {
                 if (root.GetComponentInChildren<PlatformView>() is { } platform)
@@ -183,9 +171,7 @@ namespace Game.Tests
 
         private IEnumerator TapBoard()
         {
-            Press(_keyboard.spaceKey);
-            yield return null;
-            Release(_keyboard.spaceKey);
+            InScene<MenuButton>("BoardButton").onClick.Invoke();
             yield return null;
         }
 

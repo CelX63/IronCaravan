@@ -11,7 +11,7 @@ namespace Game.Runtime
         [SerializeField] private GameScreens screens;
         [SerializeField] private TraderRoster roster;
 
-        private TraderScore[] _ranking;
+        private Expedition _expedition;
 
         private void OnEnable()
         {
@@ -25,16 +25,17 @@ namespace Game.Runtime
             leaderboard.BackRequested -= screens.Back;
         }
 
+        public void Begin(Expedition expedition) => _expedition = expedition;
+
         private void OpenLeaderboard()
         {
-            _ranking ??= CreateRanking();
-            leaderboard.Show(_ranking, roster.PlayerName);
+            leaderboard.Show(CreateRanking(), roster.PlayerName);
             screens.Open(leaderboardScreen);
         }
 
         private TraderScore[] CreateRanking()
         {
-            TraderScore[] scores = roster.CreateScores();
+            TraderScore[] scores = roster.CreateScores(_expedition.Profit);
             MarketBoard.RankTraders(scores, scores.Length);
             return scores;
         }

@@ -57,40 +57,31 @@ namespace Game.Tests
             AssertRows("Wool", "Coal", "Clock", "Salt", "Silk");
         }
 
-        [TestCase(11f, "Silk", "Clock")]
-        [TestCase(16f, "Silk", "Clock", "Salt")]
-        [TestCase(100f, "Silk", "Clock", "Wool", "Salt")]
-        [TestCase(2f)]
-        public void AutoLoad_TakesTheBestValuePerWeightThatFits(float freeWeight, params string[] expected)
-        {
-            var loaded = new ArrayStack<CargoItem>(4);
-            loaded.Push(Wool);
-            _board.AutoLoad(freeWeight, loaded);
-
-            Assert.That(loaded.Count, Is.EqualTo(expected.Length));
-            for (int i = expected.Length - 1; i >= 0; i--)
-            {
-                loaded.TryPop(out CargoItem item);
-                Assert.That(item.Name, Is.EqualTo(expected[i]));
-            }
-        }
-
         [Test]
-        public void AutoLoad_LeavesTheTableUntouched()
+        public void StackByValue_PopsTheBestValuePerWeightFirst()
         {
-            _board.AutoLoad(100f, new ArrayStack<CargoItem>(4));
+            var goods = new ArrayStack<CargoItem>(4);
+            goods.Push(Wool);
+            _board.StackByValue(goods);
+
+            Assert.That(goods.Count, Is.EqualTo(4));
+            foreach (string expected in new[] { "Silk", "Clock", "Wool", "Salt" })
+            {
+                goods.TryPop(out CargoItem item);
+                Assert.That(item.Name, Is.EqualTo(expected));
+            }
             AssertRows("Salt", "Wool", "Clock", "Silk");
         }
 
         [Test]
-        public void EmptyBoard_SortsAndLoadsNothing()
+        public void EmptyBoard_SortsAndStacksNothing()
         {
             var empty = new MarketBoard(1);
-            var loaded = new ArrayStack<CargoItem>(1);
+            var goods = new ArrayStack<CargoItem>(1);
             empty.SortBy(MarketColumn.Weight, true);
-            empty.AutoLoad(100f, loaded);
+            empty.StackByValue(goods);
             Assert.That(empty.Count, Is.EqualTo(0));
-            Assert.That(loaded.Count, Is.EqualTo(0));
+            Assert.That(goods.Count, Is.EqualTo(0));
         }
 
         [Test]
@@ -121,18 +112,18 @@ namespace Game.Tests
         }
 
         [Test]
-        public void SortAndAutoLoad_DoNotAllocate()
+        public void SortAndStack_DoNotAllocate()
         {
-            var loaded = new ArrayStack<CargoItem>(4);
-            SortAndLoad(loaded);
-            Assert.That(() => SortAndLoad(loaded), Is.Not.AllocatingGCMemory());
+            var goods = new ArrayStack<CargoItem>(4);
+            SortAndStack(goods);
+            Assert.That(() => SortAndStack(goods), Is.Not.AllocatingGCMemory());
         }
 
-        private void SortAndLoad(ArrayStack<CargoItem> loaded)
+        private void SortAndStack(ArrayStack<CargoItem> goods)
         {
             _board.SortBy(MarketColumn.Rarity, true);
             _board.SortBy(MarketColumn.Price, false);
-            _board.AutoLoad(16f, loaded);
+            _board.StackByValue(goods);
         }
 
         private CargoItem ReadRow(int row) => _board[row];

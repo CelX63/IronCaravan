@@ -40,6 +40,13 @@ namespace Game.Simulation
             return line;
         }
 
+        public float LengthOf(int line)
+        {
+            if (line < 0 || line >= LineCount)
+                throw new ArgumentOutOfRangeException(nameof(line));
+            return _edges[line * 2].Length;
+        }
+
         public RouteEdges Edges(StationId station) => new(_edges, _nextEdge, _firstEdge[station.Index]);
 
         private void AddEdge(StationId from, RouteEdge edge)

@@ -1,6 +1,5 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.SceneManagement;
 
 namespace Game.Runtime
 {
@@ -14,7 +13,8 @@ namespace Game.Runtime
         [SerializeField] private UIScreen quitConfirmScreen;
         [SerializeField] private QuitConfirmView quitConfirm;
 
-        [Header("Input")]
+        [Header("Game")]
+        [SerializeField] private SceneFlow flow;
         [SerializeField] private InputActionReference backAction;
 
         private readonly UIScreenStack _screens = new();
@@ -22,9 +22,7 @@ namespace Game.Runtime
 
         private void OnEnable()
         {
-            mainMenu.StartRequested += OpenWorld;
-            mainMenu.TrackEditorRequested += OpenTrackEditor;
-            mainMenu.StationRequested += OpenStation;
+            mainMenu.StartRequested += StartGame;
             mainMenu.QuitRequested += AskToQuit;
             quitConfirm.BackRequested += GoBack;
             quitConfirm.QuitConfirmed += Quit;
@@ -36,9 +34,7 @@ namespace Game.Runtime
 
         private void OnDisable()
         {
-            mainMenu.StartRequested -= OpenWorld;
-            mainMenu.TrackEditorRequested -= OpenTrackEditor;
-            mainMenu.StationRequested -= OpenStation;
+            mainMenu.StartRequested -= StartGame;
             mainMenu.QuitRequested -= AskToQuit;
             quitConfirm.BackRequested -= GoBack;
             quitConfirm.QuitConfirmed -= Quit;
@@ -46,25 +42,13 @@ namespace Game.Runtime
             backAction.action.Disable();
         }
 
-        private void OpenWorld() => LeaveTo(SceneNames.World);
-
-        private void OpenTrackEditor()
-        {
-            if (_isLeaving)
-                return;
-            WorldEntry.RequestTrackEditor();
-            LeaveTo(SceneNames.World);
-        }
-
-        private void OpenStation() => LeaveTo(SceneNames.Station);
-
-        private void LeaveTo(string scene)
+        private void StartGame()
         {
             if (_isLeaving)
                 return;
             _isLeaving = true;
             _screens.Clear();
-            SceneManager.LoadSceneAsync(scene);
+            flow.StartExpedition();
         }
 
         private void AskToQuit()

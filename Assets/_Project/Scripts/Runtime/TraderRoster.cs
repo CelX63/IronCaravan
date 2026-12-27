@@ -8,7 +8,6 @@ namespace Game.Runtime
     {
         [Header("Player")]
         [SerializeField] private string playerName;
-        [SerializeField, Min(0)] private int playerProfit;
 
         [Header("Other traders")]
         [SerializeField] private string[] firstNames;
@@ -18,7 +17,7 @@ namespace Game.Runtime
 
         public string PlayerName => playerName;
 
-        public TraderScore[] CreateScores()
+        public TraderScore[] CreateScores(int playerProfit)
         {
             var random = new System.Random(seed);
             var scores = new TraderScore[traderCount];

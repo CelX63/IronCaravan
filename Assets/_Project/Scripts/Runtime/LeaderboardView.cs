@@ -36,7 +36,7 @@ namespace Game.Runtime
             _ranking = ranking;
             _playerName = playerName;
             scrollbar.SetRows(rows.Length, ranking.Length);
-            scrollbar.ScrollTo(0);
+            scrollbar.ScrollTo(FindPlayer() - rows.Length / 2);
             ShowRows();
         }
 
@@ -58,6 +58,14 @@ namespace Game.Runtime
                 TraderScore score = _ranking[scrollbar.FirstRow + i];
                 rows[i].Show(scrollbar.FirstRow + i + 1, score, score.Trader == _playerName);
             }
+        }
+
+        private int FindPlayer()
+        {
+            int row = 0;
+            while (_ranking[row].Trader != _playerName)
+                row++;
+            return row;
         }
 
         private void RequestBack() => BackRequested?.Invoke();

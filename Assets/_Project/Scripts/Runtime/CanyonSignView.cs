@@ -7,21 +7,36 @@ namespace Game.Runtime
     {
         [SerializeField] private TrackEditorView editor;
         [SerializeField] private TMP_Text messageText;
-        [SerializeField, TextArea] private string trackLeftFormat = "TRACK LEFT: {0}\nLINE BROKEN. STOP.";
-        [SerializeField, TextArea] private string routeOpenMessage = "LINE CONNECTED.\nWELL DONE. STOP.";
+        [SerializeField, Min(0.1f)] private float secondsPerMessage = 3f;
+        [SerializeField, TextArea] private string[] buildingMessages;
+        [SerializeField, TextArea] private string[] openMessages;
 
-        private void OnEnable() => editor.MapChanged += Refresh;
+        private float _shownSeconds;
+        private int _index;
 
-        private void Start() => Refresh();
+        private void OnEnable()
+        {
+            editor.MapChanged += Refresh;
+            Refresh();
+        }
+
+        private void Update()
+        {
+            _shownSeconds += Time.deltaTime;
+            if (_shownSeconds < secondsPerMessage)
+                return;
+            _shownSeconds = 0f;
+            _index++;
+            Refresh();
+        }
 
         private void OnDisable() => editor.MapChanged -= Refresh;
 
         private void Refresh()
         {
-            if (editor.IsRouteOpen)
-                messageText.SetText(routeOpenMessage);
-            else
-                messageText.SetText(trackLeftFormat, editor.TrackLeft);
+            string[] messages = editor.IsRouteOpen ? openMessages : buildingMessages;
+            _index %= messages.Length;
+            messageText.SetText(messages[_index], editor.TrackLeft);
         }
     }
 }

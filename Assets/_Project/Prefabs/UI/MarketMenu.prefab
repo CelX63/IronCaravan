@@ -48,24 +48,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Game.Runtime::Game.Runtime.MarketPresenter
   marketScreen: {fileID: 1181998194860519742}
   table: {fileID: 7537863106346599505}
-  cargoLoad: {fileID: 8393416857844401524}
+  summary: {fileID: 8393416857844401524}
   trainOrder: {fileID: 4907774659331557494}
   actions: {fileID: 9070083855438505464}
   screens: {fileID: 0}
-  train: {fileID: 0}
-  editorMode: {fileID: 0}
-  openAction: {fileID: 9019686056453623140, guid: e0b020069fd0c5341928375a935676f5, type: 3}
-  goods:
-  - {fileID: 11400000, guid: 8974dc0e5594a3548a8c0f510e5a972e, type: 2}
-  - {fileID: 11400000, guid: 36253bd5cedea3c42b5f7e059372a04c, type: 2}
-  - {fileID: 11400000, guid: 63c172f7c0996e54a99da4912b5f9667, type: 2}
-  - {fileID: 11400000, guid: ea87768187856744c8f017c01077637c, type: 2}
-  - {fileID: 11400000, guid: b6db1dd64d12863429f29f071d9b3d49, type: 2}
-  - {fileID: 11400000, guid: a0b3b3425d30e3c47975e6f1e89a2814, type: 2}
-  - {fileID: 11400000, guid: 9ba859057c38be3408a304109829811b, type: 2}
-  - {fileID: 11400000, guid: b9f1d2f1c68248744a1283e6c80b1ff2, type: 2}
-  - {fileID: 11400000, guid: 6f923fecf529c4242a3499ee754af447, type: 2}
-  - {fileID: 11400000, guid: a9e37cd3a21d9f64a890336a94184f4f, type: 2}
 --- !u!114 &7770769216257232115
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -146,7 +132,7 @@ Canvas:
   m_AdditionalShaderChannelsFlag: 0
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
-  m_SortingOrder: 0
+  m_SortingOrder: 1
   m_TargetDisplay: 0
 --- !u!114 &6303662560986629602
 MonoBehaviour:
@@ -457,7 +443,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 36406ded49af9ed41bdad23f23bd7739, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Game.Runtime::Game.Runtime.CargoLoadView
+  m_EditorClassIdentifier: Game.Runtime::Game.Runtime.MarketSummaryView
 --- !u!114 &9070083855438505464 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 518180371676948272, guid: a2047d796fe77c44cb13ca91c1767f2c, type: 3}

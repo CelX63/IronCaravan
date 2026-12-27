@@ -1,27 +1,27 @@
 using System;
 using System.Collections;
 using Game.Runtime;
+using Game.Simulation;
 using NUnit.Framework;
 using UnityEngine;
-using UnityEngine.InputSystem.Controls;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.TestTools.Constraints;
+using Object = UnityEngine.Object;
 using Is = UnityEngine.TestTools.Constraints.Is;
 
 namespace Game.Tests
 {
     public sealed class TrainTests : WorldTestFixture
     {
-        private const int MorePressesThanTheTrackHolds = 40;
+        private const int MoreWagonsThanFit = 40;
 
         private TrainFollowView Train => Locomotive.GetComponent<TrainFollowView>();
 
         [UnityTest]
-        public IEnumerator AttachKey_AddsWagonsThatFollowOnTheRail()
+        public IEnumerator Wagons_FollowOnTheRail()
         {
-            yield return LoadWorld();
-            yield return Tap(Keyboard.digit1Key, 3);
+            yield return LoadWorld(CargoWagons(3));
             Press(Keyboard.wKey);
             yield return new WaitForSeconds(1f);
 
@@ -37,14 +37,15 @@ namespace Game.Tests
         }
 
         [UnityTest]
-        public IEnumerator InsertKey_SlotsArmoredWagonIntoTheMiddle()
+        public IEnumerator InsertInMiddle_SlotsTheArmoredWagonBetweenTheOthers()
         {
-            yield return LoadWorld();
-            yield return Tap(Keyboard.digit1Key, 2);
+            yield return LoadWorld(CargoWagons(2));
             Transform[] cargo = FindWagons("Wagon_Cargo", 2);
             Vector3 middle = cargo[1].position;
 
-            yield return Tap(Keyboard.digit2Key, 1);
+            WagonDefinition definition = Balance.WagonOf(WagonKind.Armored);
+            Train.InsertInMiddle(Object.Instantiate(definition.Prefab).transform, definition);
+            yield return null;
 
             Assert.That(Train.WagonCount, Is.EqualTo(3));
             Transform armored = FindWagons("Wagon_Armored", 1)[0];
@@ -54,30 +55,25 @@ namespace Game.Tests
         }
 
         [UnityTest]
-        public IEnumerator AttachKey_StopsWhenTheTrackIsFull()
+        public IEnumerator Train_HasALongestLength()
         {
             yield return LoadWorld();
-            yield return Tap(Keyboard.digit1Key, MorePressesThanTheTrackHolds);
+            for (int i = 0; i < MoreWagonsThanFit && Train.HasRoom; i++)
+                AttachCargoWagon();
+            yield return null;
 
             Assert.That(Train.HasRoom, Is.False);
-            Assert.That(Train.WagonCount, Is.LessThan(MorePressesThanTheTrackHolds));
+            Assert.That(Train.WagonCount, Is.LessThan(MoreWagonsThanFit));
         }
 
         [UnityTest]
         public IEnumerator LateUpdate_WithWagons_DoesNotAllocate()
         {
-            yield return LoadWorld();
-            yield return Tap(Keyboard.digit1Key, 3);
+            yield return LoadWorld(CargoWagons(3));
             Action runLateUpdate = MessageOf(Train, "LateUpdate");
             runLateUpdate();
 
             Assert.That(() => runLateUpdate(), Is.Not.AllocatingGCMemory());
-        }
-
-        private IEnumerator Tap(ButtonControl key, int times)
-        {
-            for (int i = 0; i < times; i++)
-                yield return Tap(key);
         }
 
         private static Transform[] FindWagons(string prefabName, int expectedCount)

@@ -14,8 +14,9 @@ namespace Game.Runtime
 
         [SerializeField, Min(0.1f)] private float spacing = 2.35f;
         [SerializeField, Min(0f)] private float detachedFriction = 3f;
+        [SerializeField, Min(2)] private int longestTrain = 12;
 
-        private TrainWagon[] _wagons = new TrainWagon[InitialCapacity];
+        private Transform[] _wagons = new Transform[InitialCapacity];
         private int _registeredCount;
         private LocomotiveController _locomotive;
         private SplineContainer _track;
@@ -39,7 +40,7 @@ namespace Game.Runtime
         private void Start()
         {
             TrackLength = _track.CalculateLength();
-            Caravan = new Caravan(TrackLength, spacing, detachedFriction);
+            Caravan = new Caravan(TrackLength, spacing, detachedFriction, longestTrain);
             Caravan.Train.Attach(Register(transform, null));
         }
 
@@ -49,6 +50,12 @@ namespace Game.Runtime
                 FollowLocomotive();
             PlaceWagons(Caravan.Train);
             PlaceWagons(Caravan.Detached);
+        }
+
+        public void SettleOnTrack()
+        {
+            Caravan.Advance(_locomotive.Distance, _locomotive.Speed, 0f);
+            Rebuilt?.Invoke();
         }
 
         public void Attach(Transform wagon, WagonDefinition definition)
@@ -71,55 +78,26 @@ namespace Game.Runtime
             DLNode<WagonState> ahead = Caravan.Train.Head;
             for (; index > 0; index--)
                 ahead = ahead.Next;
-            return new Coupling(_wagons[ahead.Value.Id].View, _wagons[ahead.Next.Value.Id].View,
+            return new Coupling(_wagons[ahead.Value.Id], _wagons[ahead.Next.Value.Id],
                 ahead.Value.Distance - spacing / 2f);
         }
 
-        public Vector3 PlaceBeside(float distance, Vector3 trackCenter, float offset)
+        public Vector3 PlaceBeside(float distance, float offset)
         {
             float progress = Mathf.Repeat(distance, TrackLength) / TrackLength;
             _track.Evaluate(progress, out float3 position, out float3 forward, out float3 up);
             float3 side = math.normalize(math.cross(up, forward));
-            float outward = math.sign(math.dot(side, position - (float3)trackCenter));
-            return position + side * (outward * offset);
+            return position + side * offset;
         }
 
         public bool TryCut(int wagonsKept) => IsWhole && Caravan.TryCut(wagonsKept);
-
-        public void AutoArrange()
-        {
-            Caravan.Train.AutoArrange();
-            Rebuilt?.Invoke();
-        }
-
-        public void Load(DLNode<WagonState> wagon, float weight)
-        {
-            wagon.Value.Load = weight;
-            Rebuilt?.Invoke();
-        }
-
-        public WagonDefinition DefinitionOf(WagonState wagon) => _wagons[wagon.Id].Definition;
-
-        public DLNode<WagonState> FindCargoWagon()
-        {
-            DLNode<WagonState> nearest = null;
-            for (DLNode<WagonState> node = FirstWagon; node != null; node = node.Next)
-            {
-                if (DefinitionOf(node.Value).Kind != WagonKind.Cargo)
-                    continue;
-                if (node.Value.Load > 0f)
-                    return node;
-                nearest ??= node;
-            }
-            return nearest;
-        }
 
         private WagonState Register(Transform wagon, WagonDefinition definition)
         {
             if (_registeredCount == _wagons.Length)
                 Array.Resize(ref _wagons, _registeredCount * 2);
             int id = _registeredCount++;
-            _wagons[id] = new TrainWagon(wagon, definition);
+            _wagons[id] = wagon;
             return new WagonState { Id = id, Mass = definition == null ? 0f : definition.Mass };
         }
 
@@ -133,7 +111,7 @@ namespace Game.Runtime
         private void PlaceWagons(TrainChain chain)
         {
             for (DLNode<WagonState> node = chain.Head; node != null; node = node.Next)
-                PlaceOnTrack(_wagons[node.Value.Id].View, node.Value.Distance);
+                PlaceOnTrack(_wagons[node.Value.Id], node.Value.Distance);
         }
 
         private void PlaceOnTrack(Transform wagon, float distance)

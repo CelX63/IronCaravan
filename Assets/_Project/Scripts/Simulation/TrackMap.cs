@@ -12,10 +12,9 @@ namespace Game.Simulation
         private readonly TrackSides[] _track;
         private readonly GridCell _start;
         private readonly GridCell _goal;
-        private readonly int _trackLimit;
         private int _trackCount;
 
-        public TrackMap(IReadOnlyList<string> rowsFromNorth, int startRow, int goalRow, int trackLimit)
+        public TrackMap(IReadOnlyList<string> rowsFromNorth, int startRow, int goalRow, int trackLimit = 0)
         {
             Rows = rowsFromNorth.Count;
             Columns = rowsFromNorth[0].Length;
@@ -23,7 +22,7 @@ namespace Game.Simulation
             _track = new TrackSides[Columns * Rows];
             _start = new GridCell(0, startRow);
             _goal = new GridCell(Columns - 1, goalRow);
-            _trackLimit = trackLimit;
+            TrackLimit = trackLimit;
             for (int row = 0; row < Rows; row++)
                 ReadRow(row, rowsFromNorth[Rows - 1 - row]);
         }
@@ -32,7 +31,9 @@ namespace Game.Simulation
 
         public int Columns { get; }
         public int Rows { get; }
-        public int TrackLeft => _trackLimit - _trackCount;
+        public int TrackLimit { get; set; }
+
+        public int TrackLeft => TrackLimit - _trackCount;
 
         public TrackSides TrackAt(GridCell cell) => _track[IndexOf(cell)];
 

@@ -17,7 +17,7 @@ namespace Game.Simulation
             _storms = storms;
             _isBlowing = new bool[storms.Length];
             _nextChange = new float[storms.Length];
-            _changes = new EventScheduler<int>(storms.Length);
+            _changes = new EventScheduler<int>(Math.Max(storms.Length, 1));
             for (int i = 0; i < storms.Length; i++)
                 ScheduleChange(i, storms[i].FirstStart);
         }

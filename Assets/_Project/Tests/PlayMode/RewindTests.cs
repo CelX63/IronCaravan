@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using Game.Runtime;
 using NUnit.Framework;
+using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
@@ -41,6 +42,38 @@ namespace Game.Tests
         }
 
         [UnityTest]
+        public IEnumerator RewindHint_ShowsOnlyWhileTheWagonsCanReturn()
+        {
+            yield return LoadTrain();
+            yield return new WaitForSeconds(0.5f);
+            Assert.That(IsHintVisible(), Is.False);
+            Assert.That(Train.TryCut(wagonsKept: 1), Is.True);
+            yield return new WaitForSeconds(0.3f);
+            Assert.That(IsHintVisible(), Is.True);
+            yield return Rewind(0.6f);
+            yield return new WaitForFixedUpdate();
+            yield return null;
+            Assert.That(Train.IsWhole, Is.True);
+            Assert.That(IsHintVisible(), Is.False);
+
+            Assert.That(Train.TryCut(wagonsKept: 1), Is.True);
+            Time.timeScale = 4f;
+            yield return new WaitForSeconds(11f);
+            Time.timeScale = 1f;
+            Assert.That(IsHintVisible(), Is.False);
+        }
+
+        [UnityTest]
+        public IEnumerator RewindBeforeMoving_KeepsTheTrainAtTheStart()
+        {
+            yield return LoadTrain();
+            float start = Locomotive.Distance;
+            yield return Rewind(0.3f);
+            Assert.That(Train.Caravan.Train.Head.Value.Distance, Is.EqualTo(start).Within(Tolerance));
+            Assert.That(Locomotive.Distance, Is.EqualTo(start).Within(Tolerance));
+        }
+
+        [UnityTest]
         public IEnumerator ReleasingRewind_ContinuesTheJourney()
         {
             yield return LoadTrain();
@@ -61,7 +94,6 @@ namespace Game.Tests
             yield return LoadTrain();
             Assert.That(Train.TryCut(wagonsKept: 1), Is.True);
             Assert.That(Train.IsWhole, Is.False);
-            yield return Tap(Keyboard.digit1Key);
             Assert.That(Train.WagonCount, Is.EqualTo(1));
 
             Press(Keyboard.wKey);
@@ -80,7 +112,7 @@ namespace Game.Tests
             yield return LoadTrain();
             yield return new WaitForSeconds(0.5f);
             Assert.That(Compass.RecordedSeconds, Is.GreaterThan(0.3f));
-            yield return Tap(Keyboard.digit1Key);
+            AttachCargoWagon();
             Assert.That(Compass.RecordedSeconds, Is.LessThan(0.3f));
             yield return Rewind(0.5f);
             Assert.That(Train.WagonCount, Is.EqualTo(4));
@@ -102,9 +134,7 @@ namespace Game.Tests
 
         private IEnumerator LoadTrain()
         {
-            yield return LoadWorld();
-            for (int i = 0; i < 3; i++)
-                yield return Tap(Keyboard.digit1Key);
+            yield return LoadWorld(CargoWagons(3));
         }
 
         private IEnumerator Rewind(float seconds)
@@ -113,6 +143,15 @@ namespace Game.Tests
             yield return new WaitForSeconds(seconds);
             Release(Keyboard.qKey);
             yield return null;
+        }
+
+        private static bool IsHintVisible()
+        {
+            foreach (GameObject root in SceneManager.GetActiveScene().GetRootGameObjects())
+                foreach (TMP_Text label in root.GetComponentsInChildren<TMP_Text>())
+                    if (label.name == "HintText")
+                        return true;
+            return false;
         }
 
         private static Transform[] FindWagons()

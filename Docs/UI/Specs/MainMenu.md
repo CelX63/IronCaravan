@@ -5,7 +5,7 @@ Durum: **onaylandı ve kuruldu** (2026-12-27)
 ## Amaç ve bağlam
 - Ne zaman görünür: oyun açılınca (`Boot` sahnesi) ve duraklatmadan MAIN MENU seçilince. Durum: `Menu`.
 - Ana eylem: START.
-- Tasarım: [Figma, 1 Main menu](https://www.figma.com/design/v9boHuUmGH416KVQ8tyTaZ?node-id=1-87)
+- Tasarım: `Docs/UI/Designs/MainMenu.png`
 - Yığındaki yeri: `UIScreenStack`in en altındaki ekran.
 
 ## Düzen (1920×1080)
@@ -15,31 +15,27 @@ Durum: **onaylandı ve kuruldu** (2026-12-27)
 | Panel | sol, üst ve alt kenardan 48 | 540 genişlik, dikeyde esner (984) | Ahşap çerçeveli kâğıt |
 | Başlık | panel üstünden 96, ortalı | 90 px yazı, iki satır | IRON / CARAVAN |
 | Ayraç | panel üstünden 306 | 396×6, Shade | |
-| Ana düğmeler | panel üstünden 360, yandan 72 | 396 genişlik, dikey | START, 36 boşluk, TRACK EDITOR, 24 boşluk, STATION |
+| Ana düğmeler | panel üstünden 360, yandan 72 | 396 genişlik, dikey | START |
 | Çıkış | panel altından 60, yandan 72 | 396×60 | QUIT |
 
-START ile altındaki düğme arasında 24 yerine 36 px var: odak çerçevesi 9 px taşıyor.
+Oyuna tek giriş START'tır; öbür sahnelere oyunun içinden geçilir.
 
 ## Öğeler
 | Öğe | Bileşen | Metin | Durumlar |
 |---|---|---|---|
 | StartButton | Button / Main (84 px) | START | normal, hover, basılı, odak |
-| TrackEditorButton | Button / Normal (60 px) | TRACK EDITOR | normal, hover, basılı, odak |
-| StationButton | Button / Normal | STATION | normal, hover, basılı, odak |
 | QuitButton | Button / Normal | QUIT | normal, hover, basılı, odak |
 
-Sahne yüklenirken dört düğme de tıklama almaz; ikinci tıklama ikinci yükleme başlatmaz.
+Sahne yüklenirken iki düğme de tıklama almaz; ikinci tıklama ikinci yükleme başlatmaz.
 
 ## İstek tablosu
 | Düğme | Sinyal | Sonuç |
 |---|---|---|
-| START | StartRequested | `World` yüklenir, yolculuk açık. Durum: `Playing` |
-| TRACK EDITOR | TrackEditorRequested | `World` yüklenir, ray editörü açık. Durum: `Playing` |
-| STATION | StationRequested | `Station` yüklenir. Durum: `Playing` |
+| START | StartRequested | Yeni sefer başlar, ekran kararır, `Station` açılır. Durum: `Playing` |
 | QUIT | QuitRequested | `QuitConfirm` yığına eklenir. Durum: `Menu` |
 
 ## Gezinme
-- İlk odak: START. Sıra: START → TRACK EDITOR → STATION → QUIT; ok tuşları ve W/S, uçlarda durur.
+- İlk odak: START. Sıra: START → QUIT; ok tuşları ve W/S, uçlarda durur.
 - Enter veya Space seçer.
 - Esc bir şey yapmaz: altında dönülecek ekran yok.
 - Çıkış onayından dönünce odak QUIT düğmesindedir.
@@ -57,8 +53,8 @@ Gösterilen değişken veri yok.
 - Seçili düğme renge ek olarak ok ve çerçeveyle belli olur.
 
 ## Kabul kriterleri
-- [x] 1920×1080 ekran görüntüsü Figma ile örtüşüyor
+- [x] 1920×1080 ekran görüntüsü tasarımla örtüşüyor
 - [x] 16:10, 21:9 ve 1280×720'de panel taşmıyor, pixeller belirgin biçimde bozulmuyor
-- [x] Dört düğme fare ve klavyeyle tablodaki sonucu veriyor
+- [x] İki düğme fare ve klavyeyle tablodaki sonucu veriyor
 - [x] Çift tıklama tek sahne yüklüyor
 - [x] Menü açıkken Update'te 0 B GC

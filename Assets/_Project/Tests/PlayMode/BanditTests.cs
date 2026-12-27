@@ -74,31 +74,18 @@ namespace Game.Tests
         }
 
         [UnityTest]
-        public IEnumerator TrackEditor_HoldsTheAttack()
-        {
-            yield return LoadTrain(wagons: 2);
-            yield return WaitUntil(() => _spawner.RiderCount > 0);
-            yield return Tap(Keyboard.tKey);
-            yield return new WaitForSeconds(20f);
-            Assert.That(Train.Caravan.IsBroken, Is.False);
-            yield return Tap(Keyboard.tKey);
-            yield return WaitUntil(() => Train.Caravan.IsBroken);
-        }
-
-        [UnityTest]
         public IEnumerator Aim_IsBlockedByAnotherWagon()
         {
             yield return LoadTrain(wagons: 2);
             yield return WaitUntil(() => _spawner.RiderCount > 0);
             BanditAim aim = _spawner.GetComponentInChildren<BanditAim>();
             Coupling coupling = Train.CouplingAt(0);
-            Vector3 center = _spawner.transform.position;
-            aim.transform.position = Train.PlaceBeside(coupling.Distance, center, 3f);
+            aim.transform.position = Train.PlaceBeside(coupling.Distance, 3f);
             Assert.That(aim.HasClearShot(coupling), Is.True);
 
             GameObject obstacle = GameObject.CreatePrimitive(PrimitiveType.Cube);
             obstacle.layer = Locomotive.gameObject.layer;
-            obstacle.transform.position = Train.PlaceBeside(coupling.Distance, center, 2f) + Vector3.up * 0.5f;
+            obstacle.transform.position = Train.PlaceBeside(coupling.Distance, 2f) + Vector3.up * 0.5f;
             Physics.SyncTransforms();
             Assert.That(aim.HasClearShot(coupling), Is.False);
         }
@@ -116,12 +103,10 @@ namespace Game.Tests
 
         private IEnumerator LoadTrain(int wagons)
         {
-            yield return LoadWorld();
+            yield return LoadWorld(CargoWagons(wagons));
             foreach (GameObject root in SceneManager.GetActiveScene().GetRootGameObjects())
                 if (root.TryGetComponent(out BanditWaveSpawner spawner))
                     _spawner = spawner;
-            for (int i = 0; i < wagons; i++)
-                yield return Tap(Keyboard.digit1Key);
             Time.captureDeltaTime = FrameTime;
         }
 

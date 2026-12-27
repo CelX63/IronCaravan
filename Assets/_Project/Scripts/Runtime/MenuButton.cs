@@ -63,25 +63,31 @@ namespace Game.Runtime
         public override Selectable FindSelectableOnUp()
         {
             Selectable next = base.FindSelectableOnUp();
-            return IsBlocked(next) ? next.FindSelectableOnUp() : next;
+            return next.IsBlocked() ? next.FindSelectableOnUp() : next;
         }
 
         public override Selectable FindSelectableOnDown()
         {
             Selectable next = base.FindSelectableOnDown();
-            return IsBlocked(next) ? next.FindSelectableOnDown() : next;
+            return next.IsBlocked() ? next.FindSelectableOnDown() : next;
         }
 
         public override Selectable FindSelectableOnRight()
         {
             Selectable next = base.FindSelectableOnRight();
-            return IsBlocked(next) ? next.FindSelectableOnDown() : next;
+            return next.IsBlocked() ? next.FindSelectableOnDown() : next;
+        }
+
+        public override Selectable FindSelectableOnLeft()
+        {
+            Selectable next = base.FindSelectableOnLeft();
+            return next.IsBlocked() ? next.FindSelectableOnDown() : next;
         }
 
         protected override void DoStateTransition(SelectionState state, bool instant)
         {
             base.DoStateTransition(state, instant);
-            if (!gameObject.activeInHierarchy)
+            if (face == null || !gameObject.activeInHierarchy)
                 return;
             bool isDisabled = state == SelectionState.Disabled;
             bool isPressed = state == SelectionState.Pressed;
@@ -95,8 +101,6 @@ namespace Game.Runtime
             arrow.enabled = isSelected;
             content.anchoredPosition = isPressed ? Vector2.down * pressDepth : Vector2.zero;
         }
-
-        private static bool IsBlocked(Selectable next) => next != null && !next.IsInteractable();
 
         private void PlayTick() => _tick.Play();
     }

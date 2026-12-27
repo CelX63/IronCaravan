@@ -16,11 +16,12 @@ namespace Game.Tests
         {
             yield return LoadWorld();
             Vector3 start = Locomotive.transform.position;
+            float distance = Locomotive.Distance;
 
             Press(Keyboard.wKey);
             yield return new WaitForSeconds(1.5f);
 
-            Assert.That(Locomotive.Distance, Is.GreaterThan(1f));
+            Assert.That(Locomotive.Distance, Is.GreaterThan(distance + 1f));
             Assert.That(Vector3.Distance(start, Locomotive.transform.position), Is.GreaterThan(1f));
             Assert.That(DistanceToRail(Locomotive.transform.position), Is.LessThan(RailTolerance));
         }
@@ -29,20 +30,23 @@ namespace Game.Tests
         public IEnumerator WithoutInput_StaysStill()
         {
             yield return LoadWorld();
+            float distance = Locomotive.Distance;
             yield return new WaitForSeconds(0.3f);
 
-            Assert.That(Locomotive.Distance, Is.EqualTo(0f));
+            Assert.That(Locomotive.Distance, Is.EqualTo(distance));
         }
 
         [UnityTest]
-        public IEnumerator HoldingBack_WrapsPastTheStartAndStaysOnRail()
+        public IEnumerator HoldingBack_StopsBehindTheStartAndStaysOnRail()
         {
             yield return LoadWorld();
+            float start = Locomotive.Distance;
 
             Press(Keyboard.sKey);
-            yield return new WaitForSeconds(1f);
+            yield return new WaitForSeconds(3f);
 
-            Assert.That(Locomotive.Distance, Is.GreaterThan(Track.CalculateLength() * 0.5f));
+            Assert.That(Locomotive.Distance, Is.InRange(start - 1.5f, start));
+            Assert.That(Locomotive.Speed, Is.EqualTo(0f).Within(0.2f));
             Assert.That(DistanceToRail(Locomotive.transform.position), Is.LessThan(RailTolerance));
         }
 

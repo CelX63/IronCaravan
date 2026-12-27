@@ -9,13 +9,14 @@ namespace Game.Simulation
         private readonly float _spacing;
         private readonly float _friction;
 
-        public Caravan(float trackLength, float spacing, float friction)
+        public Caravan(float trackLength, float spacing, float friction, int longestTrain = int.MaxValue)
         {
             if (!(spacing > 0f))
                 throw new ArgumentOutOfRangeException(nameof(spacing));
             _trackLength = trackLength;
             _spacing = spacing;
             _friction = friction;
+            Capacity = Math.Min((int)(trackLength / spacing), longestTrain);
         }
 
         public TrainChain Train { get; } = new();
@@ -24,7 +25,7 @@ namespace Game.Simulation
         public float DetachedSpeed { get; internal set; }
         public bool IsBlocked { get; private set; }
         public bool IsBroken => Detached.Count > 0;
-        public int Capacity => (int)(_trackLength / _spacing);
+        public int Capacity { get; }
         public bool HasRoom => Train.Count + Detached.Count < Capacity;
 
         public bool TryCut(int wagonsKept)

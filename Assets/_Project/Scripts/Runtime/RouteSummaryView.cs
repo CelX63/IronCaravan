@@ -9,17 +9,20 @@ namespace Game.Runtime
         [SerializeField] private TMP_Text startName;
         [SerializeField] private TMP_Text destinationName;
         [SerializeField] private TMP_Text duration;
+        [SerializeField] private TMP_Text fare;
         [SerializeField] private RouteStopView[] stops;
         [SerializeField] private string noRouteText = "NO ROUTE";
 
-        public void Show(RouteMapDefinition map, FastestRoute route, int destination)
+        public void Show(RouteMapDefinition map, Expedition expedition, int destination)
         {
-            startName.text = map.StationName(map.StartStation);
+            FastestRoute route = expedition.Route;
+            startName.text = map.StationName(expedition.City.Index);
             destinationName.text = map.StationName(destination);
             if (route.Exists)
                 duration.SetText("{0} MIN", route.Duration);
             else
                 duration.text = noRouteText;
+            fare.SetText("{0}", expedition.FareTo(new StationId(destination)));
             ShowStops(map, route);
         }
 
