@@ -4646,7 +4646,9 @@ MonoBehaviour:
   locomotive: {fileID: 0}
   storms:
   - {fileID: 11400000, guid: 0c1da8eebdd79b54490768d32e6af30a, type: 2}
-  lineCount: 1
+  - {fileID: 11400000, guid: 82433f9d92eed0449a9abc9799e0a887, type: 2}
+  - {fileID: 11400000, guid: 9e82f38e8711044449e3466375ad832c, type: 2}
+  map: {fileID: 11400000, guid: fec5e6ad151946c4489ff9a8a33fdd91, type: 2}
   currentLine: 0
 --- !u!114 &6553599642850897333
 MonoBehaviour:

@@ -33,6 +33,8 @@ namespace Game.Simulation
             return TryTraceBack(goal, route);
         }
 
+        public float DistanceTo(StationId station) => _distances[station.Index];
+
         public bool TryFindFewestStops(StationId start, StationId goal, ArrayStack<StationId> route)
         {
             Restart(start);

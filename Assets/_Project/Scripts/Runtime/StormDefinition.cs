@@ -11,7 +11,10 @@ namespace Game.Runtime
         [SerializeField, Min(1f)] private float duration = 15f;
         [SerializeField, Min(2f)] private float repeatInterval = 60f;
         [SerializeField, Min(1f)] private float travelTimeFactor = 2f;
+        [SerializeField] private bool closesLine;
 
-        public Storm CreateStorm() => new(line, firstStart, duration, repeatInterval, travelTimeFactor);
+        private float Factor => closesLine ? float.PositiveInfinity : travelTimeFactor;
+
+        public Storm CreateStorm() => new(line, firstStart, duration, repeatInterval, Factor);
     }
 }

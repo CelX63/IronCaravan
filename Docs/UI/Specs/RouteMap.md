@@ -1,6 +1,6 @@
 # RouteMap
 
-Durum: **onay bekliyor** · tasarım onaylandı (2026-12-27)
+Durum: **onaylandı ve kuruldu** · tasarım onaylandı (2026-12-27)
 
 ## Amaç ve bağlam
 - PDF: "The map draws the fastest route around stormy lines."
@@ -131,11 +131,11 @@ EAST PORT rotasının beklenen sonucu:
 - Fırtına renge ek olarak kesikli çizgi, simge ve yazıyla; rota kalınlık ve koyu kenarla belli olur.
 
 ## Kabul kriterleri
-- [ ] 1920×1080 ekran görüntüsü tasarımla örtüşüyor
-- [ ] 16:10, 21:9 ve 1280×720'de panel taşmıyor
-- [ ] Rota, yukarıdaki dört zaman aralığında beklenen yolu ve dakikayı gösteriyor
-- [ ] 7 varışın hepsinde duraklar 4 satıra sığıyor
-- [ ] Fare ve klavye aynı varışı seçiyor
-- [ ] R; editörde, duraklatmada ve geri sararken ekran açmıyor
-- [ ] Esc ve BACK yolculuğa dönüyor, tren kaldığı yerden sürüyor
-- [ ] Ekran açıkken Update'te 0 B GC
+- [x] 1920×1080 ekran görüntüsü tasarımla örtüşüyor
+- [x] 16:10, 21:9 ve 1280×720'de panel taşmıyor
+- [x] Rota, yukarıdaki dört zaman aralığında beklenen yolu ve dakikayı gösteriyor
+- [x] 7 varışın hepsinde duraklar 4 satıra sığıyor
+- [x] Fare ve klavye aynı varışı seçiyor
+- [x] R; editörde, duraklatmada ve geri sararken ekran açmıyor
+- [x] Esc ve BACK yolculuğa dönüyor, tren kaldığı yerden sürüyor
+- [x] Ekran açıkken Update'te 0 B GC (yazı değişirken TMP yalnızca Editor'de bellek ayırır)
