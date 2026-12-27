@@ -187,6 +187,55 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dab5c7d4c32e743048dfca98e2d5914f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Splines::UnityEngine.Splines.SplineContainer
+--- !u!1 &91399161
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 91399163}
+  - component: {fileID: 91399162}
+  m_Layer: 0
+  m_Name: Bandits
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &91399162
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 91399161}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ffe3167924b4cc44cac7bc245e571034, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game.Runtime::Game.Runtime.BanditWaveSpawner
+  train: {fileID: 886930909}
+  banditPrefab: {fileID: 4907416533392782895, guid: 253c699e9edb8f449abad134b964594e, type: 3}
+  waves:
+  - {fileID: 11400000, guid: ce51ed21ea789bd4c9250b64066f129b, type: 2}
+  - {fileID: 11400000, guid: 9ba167e610a731d47a00807373b38bb6, type: 2}
+--- !u!4 &91399163
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 91399161}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0.05046493, y: 0.18000005, z: -0.17582303}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &105317911
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -432,6 +481,7 @@ MonoBehaviour:
   - {fileID: 1374575357}
   - {fileID: 459060242}
   - {fileID: 886930912}
+  - {fileID: 91399162}
   editorBehaviours:
   - {fileID: 5437118473926643860}
   - {fileID: 5437118473926643859}
@@ -690,7 +740,6 @@ MonoBehaviour:
   armoredWagon: {fileID: 11400000, guid: 1910978b9baaa7848bfd780de449b4b9, type: 2}
   attachAction: {fileID: 2411907206095950430, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   insertAction: {fileID: 7476244043514120974, guid: 052faaac586de48259a63d0c4782560b, type: 3}
-  cutAction: {fileID: 3813376834844736858, guid: b3a27bf8f0815fb469027a6ee2e7aebf, type: 3}
 --- !u!4 &1374575358
 Transform:
   m_ObjectHideFlags: 0
@@ -997,3 +1046,4 @@ SceneRoots:
   - {fileID: 505935677}
   - {fileID: 2059024538}
   - {fileID: 105317911}
+  - {fileID: 91399163}

@@ -19,14 +19,15 @@ namespace Game.Runtime
         private int _registeredCount;
         private LocomotiveController _locomotive;
         private SplineContainer _track;
-        private float _trackLength;
 
         public event Action Rebuilt;
 
         public Caravan Caravan { get; private set; }
+        public float TrackLength { get; private set; }
         public int WagonCount => Caravan.Train.Count - 1;
         public DLNode<WagonState> FirstWagon => Caravan.Train.Head.Next;
-        public bool IsWhole => !Caravan.IsBroken && !_locomotive.IsHeld;
+        public bool IsWhole => !Caravan.IsBroken && !IsRewinding;
+        public bool IsRewinding => _locomotive.IsHeld;
         public bool HasRoom => IsWhole && Caravan.HasRoom;
 
         private void Awake()
@@ -37,14 +38,14 @@ namespace Game.Runtime
 
         private void Start()
         {
-            _trackLength = _track.CalculateLength();
-            Caravan = new Caravan(_trackLength, spacing, detachedFriction);
+            TrackLength = _track.CalculateLength();
+            Caravan = new Caravan(TrackLength, spacing, detachedFriction);
             Caravan.Train.Attach(Register(transform, null));
         }
 
         private void LateUpdate()
         {
-            if (!_locomotive.IsHeld)
+            if (!IsRewinding)
                 FollowLocomotive();
             PlaceWagons(Caravan.Train);
             PlaceWagons(Caravan.Detached);
@@ -65,11 +66,25 @@ namespace Game.Runtime
             Rebuilt?.Invoke();
         }
 
-        public void CutInMiddle()
+        public Coupling CouplingAt(int index)
         {
-            if (IsWhole)
-                Caravan.TryCut(WagonCount / 2);
+            DLNode<WagonState> ahead = Caravan.Train.Head;
+            for (; index > 0; index--)
+                ahead = ahead.Next;
+            return new Coupling(_wagons[ahead.Value.Id].View, _wagons[ahead.Next.Value.Id].View,
+                ahead.Value.Distance - spacing / 2f);
         }
+
+        public Vector3 PlaceBeside(float distance, Vector3 trackCenter, float offset)
+        {
+            float progress = Mathf.Repeat(distance, TrackLength) / TrackLength;
+            _track.Evaluate(progress, out float3 position, out float3 forward, out float3 up);
+            float3 side = math.normalize(math.cross(up, forward));
+            float outward = math.sign(math.dot(side, position - (float3)trackCenter));
+            return position + side * (outward * offset);
+        }
+
+        public bool TryCut(int wagonsKept) => IsWhole && Caravan.TryCut(wagonsKept);
 
         public void AutoArrange()
         {
@@ -123,7 +138,7 @@ namespace Game.Runtime
 
         private void PlaceOnTrack(Transform wagon, float distance)
         {
-            float progress = Mathf.Repeat(distance, _trackLength) / _trackLength;
+            float progress = Mathf.Repeat(distance, TrackLength) / TrackLength;
             _track.Evaluate(progress, out float3 position, out float3 forward, out float3 up);
             wagon.SetPositionAndRotation(position, Quaternion.LookRotation(forward, up));
         }

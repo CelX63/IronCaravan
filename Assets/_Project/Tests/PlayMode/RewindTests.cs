@@ -27,7 +27,7 @@ namespace Game.Tests
 
             Press(Keyboard.wKey);
             yield return new WaitForSeconds(1f);
-            yield return Tap(Keyboard.xKey);
+            Assert.That(Train.TryCut(wagonsKept: 1), Is.True);
             Assert.That(Train.WagonCount, Is.EqualTo(1));
             yield return new WaitForSeconds(1f);
             Release(Keyboard.wKey);
@@ -59,7 +59,7 @@ namespace Game.Tests
         public IEnumerator Reversing_RecouplesTheCutWagons()
         {
             yield return LoadTrain();
-            yield return Tap(Keyboard.xKey);
+            Assert.That(Train.TryCut(wagonsKept: 1), Is.True);
             Assert.That(Train.IsWhole, Is.False);
             yield return Tap(Keyboard.digit1Key);
             Assert.That(Train.WagonCount, Is.EqualTo(1));
