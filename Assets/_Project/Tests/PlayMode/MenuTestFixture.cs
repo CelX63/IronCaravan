@@ -6,6 +6,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 namespace Game.Tests
 {
@@ -44,9 +45,23 @@ namespace Game.Tests
 
         protected IEnumerator LoadStation(params WagonKind[] wagons)
         {
-            Expedition = CreateExpedition(wagons.Length > 0 ? wagons : new[] { WagonKind.Armored, WagonKind.Cargo });
+            WagonKind[] train = wagons.Length > 0 ? wagons : new[] { WagonKind.Armored, WagonKind.Cargo };
+            yield return LoadStation(CreateExpedition(train));
+        }
+
+        protected IEnumerator LoadStation(Expedition expedition)
+        {
+            Expedition = expedition;
             yield return LoadGameScene(SceneNames.Station);
             yield return Settle();
+        }
+
+        protected static string LabelIn(Component parent, string objectName)
+        {
+            foreach (TMP_Text label in parent.GetComponentsInChildren<TMP_Text>(true))
+                if (label.name == objectName)
+                    return label.isActiveAndEnabled ? label.text : null;
+            return null;
         }
 
         protected static string Label(string objectName) => InScene<TMP_Text>(objectName).text;
@@ -75,7 +90,7 @@ namespace Game.Tests
 
         protected IEnumerator Hover(string button)
         {
-            var rect = (RectTransform)InScene<MenuButton>(button).transform;
+            var rect = (RectTransform)InScene<Selectable>(button).transform;
             Set(Mouse.position, (Vector2)rect.TransformPoint(rect.rect.center));
             yield return null;
             yield return null;

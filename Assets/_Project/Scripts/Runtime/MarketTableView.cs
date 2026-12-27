@@ -11,15 +11,17 @@ namespace Game.Runtime
         [SerializeField] private CargoRowView[] rows;
         [SerializeField] private RowScrollbar scrollbar;
 
-        private MarketBoard _board;
-        private LoadedCargo _cargo;
+        private Market _market;
 
         public event Action<MarketColumn> SortRequested;
+        public event Action<CargoItem> TradeRequested;
 
         private void OnEnable()
         {
             foreach (SortHeaderView header in headers)
                 header.Clicked += RequestSort;
+            foreach (CargoRowView row in rows)
+                row.TradeRequested += RequestTrade;
             scrollbar.Scrolled += ShowRows;
         }
 
@@ -27,14 +29,15 @@ namespace Game.Runtime
         {
             foreach (SortHeaderView header in headers)
                 header.Clicked -= RequestSort;
+            foreach (CargoRowView row in rows)
+                row.TradeRequested -= RequestTrade;
             scrollbar.Scrolled -= ShowRows;
         }
 
-        public void Show(MarketBoard board, LoadedCargo cargo)
+        public void Show(Market market)
         {
-            _board = board;
-            _cargo = cargo;
-            scrollbar.SetRows(rows.Length, board.Count);
+            _market = market;
+            scrollbar.SetRows(rows.Length, market.Board.Count);
             ShowRows();
         }
 
@@ -52,12 +55,17 @@ namespace Game.Runtime
             for (int i = 0; i < rows.Length; i++)
             {
                 int row = scrollbar.FirstRow + i;
-                if (row < _board.Count)
-                    rows[i].Show(_board[row], _cargo.Contains(_board[row]));
+                if (row < _market.Board.Count)
+                    ShowRow(rows[i], _market.Board[row]);
                 else
                     rows[i].Hide();
             }
         }
+
+        private void ShowRow(CargoRowView row, CargoItem item) =>
+            row.Show(item, _market.LevelOf(item), _market.StateOf(item));
+
+        private void RequestTrade(CargoItem item) => TradeRequested?.Invoke(item);
 
         private void RequestSort(MarketColumn column) => SortRequested?.Invoke(column);
     }

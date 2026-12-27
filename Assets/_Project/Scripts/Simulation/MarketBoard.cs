@@ -50,19 +50,13 @@ namespace Game.Simulation
             Sorting.MergeSort(_goods, Count, _mergeBuffer, _tableOrder);
         }
 
-        public void AutoLoad(float freeWeight, ArrayStack<CargoItem> loaded)
+        public void StackByValue(ArrayStack<CargoItem> goods)
         {
-            loaded.Clear();
+            goods.Clear();
             Array.Copy(_goods, _loadingOrder, Count);
             Sorting.MergeSort(_loadingOrder, Count, _mergeBuffer, BestValueFirst);
-            for (int i = 0; i < Count; i++)
-            {
-                CargoItem item = _loadingOrder[i];
-                if (item.Weight > freeWeight)
-                    continue;
-                loaded.Push(item);
-                freeWeight -= item.Weight;
-            }
+            for (int i = Count - 1; i >= 0; i--)
+                goods.Push(_loadingOrder[i]);
         }
 
         public static void RankTraders(TraderScore[] scores, int count) =>

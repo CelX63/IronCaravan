@@ -17,12 +17,14 @@ Panel 48, 48; 540×984, dikeyde esner.
 | Kalkış | 72, 702 ve 750 | READY TO LEAVE, DEPART (Main) |
 | PAUSE | 72, 864 | 396×60 |
 
-MARKET ve WORKSHOP ikinci bölümde açılır; o zamana kadar pasiftir.
+Hiç vagon kalmadıysa READY TO LEAVE yerine NO WAGONS LEFT yazar. Üstte ekran açıkken panel gizlenir.
 
 ## İstek tablosu
 | Girdi | Sonuç |
 |---|---|
 | BOARD NEXT | Sıranın önündeki yolcu biner. Koltuk kalmayınca düğme pasifleşir, odak DEPART'a geçer |
+| MARKET | `Market` açılır |
+| WORKSHOP | `Workshop` açılır |
 | DEPART | `RouteMap` açılır |
 | PAUSE veya Esc | `Pause` açılır |
 

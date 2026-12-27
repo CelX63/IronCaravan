@@ -2,7 +2,6 @@ using System.Collections;
 using Game.Runtime;
 using Game.Simulation;
 using NUnit.Framework;
-using TMPro;
 using UnityEngine;
 using UnityEngine.TestTools;
 
@@ -14,112 +13,126 @@ namespace Game.Tests
         private const string Leaderboard = "LeaderboardScreen";
 
         [UnityTest]
-        public IEnumerator MarketKey_OpensTheScreenAndEscReturnsToTheJourney()
+        public IEnumerator MarketButton_OpensTheCityMarketAndEscReturns()
         {
-            yield return OpenMarket(cargoWagons: 1, armoredWagons: 0);
+            yield return OpenMarket(CreateExpedition(WagonKind.Armored, WagonKind.Cargo));
             Assert.That(InScene<UIScreen>(Market).IsOpen, Is.True);
             Assert.That(InScene<GamePause>().IsPaused, Is.True);
-            Assert.That(FocusedButton, Is.EqualTo("AutoLoadButton"));
+            Assert.That(LabelIn(InScene<UIScreen>(Market), "Title"), Is.EqualTo("SALT JUNCTION MARKET"));
+            Assert.That(FocusedButton, Is.EqualTo("Row1"));
 
             yield return Tap(Keyboard.escapeKey);
             yield return Settle();
             Assert.That(InScene<UIScreen>(Market).IsVisible, Is.False);
             Assert.That(InScene<GamePause>().IsPaused, Is.False);
-            Assert.That(Locomotive.enabled, Is.True);
-        }
-
-        [UnityTest]
-        public IEnumerator MarketKey_IsIgnoredInTheEditorAndWhilePaused()
-        {
-            yield return LoadWorld();
-            yield return Tap(Keyboard.tKey);
-            yield return Tap(Keyboard.mKey);
-            Assert.That(InScene<UIScreen>(Market).IsOpen, Is.False);
-
-            yield return Tap(Keyboard.tKey);
-            yield return Tap(Keyboard.escapeKey);
-            yield return Tap(Keyboard.mKey);
-            Assert.That(InScene<UIScreen>(Market).IsOpen, Is.False);
-            Assert.That(InScene<UIScreen>("PauseScreen").IsOpen, Is.True);
+            Assert.That(FocusedButton, Is.EqualTo("MarketButton"));
         }
 
         [UnityTest]
         public IEnumerator Headers_SortAndASecondClickTurnsTheOrder()
         {
-            yield return OpenMarket(cargoWagons: 1, armoredWagons: 0);
+            yield return OpenMarket(CreateExpedition(WagonKind.Cargo));
             AssertFirstRows("CLOCK", "SILK", "TEA");
 
             yield return Click("WeightHeader");
             AssertFirstRows("WOOL", "COAL", "CLOCK");
             yield return Click("WeightHeader");
-            AssertFirstRows("SPICE", "SILK", "TEA");
+            AssertFirstRows("SPICE", "SILK");
             yield return Click("RarityHeader");
             AssertFirstRows("CLOCK", "SPICE", "SILK");
         }
 
         [UnityTest]
-        public IEnumerator AutoLoad_FillsTheWagonOnceAndMarksTheGoods()
+        public IEnumerator Rows_BuyAndSellWithTheKeyboard()
         {
-            yield return OpenMarket(cargoWagons: 1, armoredWagons: 0);
-            for (int press = 0; press < 2; press++)
-            {
-                yield return Tap(Keyboard.enterKey);
-                Assert.That(Label("LoadAmount"), Is.EqualTo("17 OF 20 T"));
-                Assert.That(Train.FirstWagon.Value.Load, Is.EqualTo(17f));
-            }
-            Assert.That(LoadedRows(), Is.EqualTo(4));
+            yield return OpenMarket(CreateExpedition(WagonKind.Cargo));
+            yield return Tap(Keyboard.downArrowKey);
+            Assert.That(FocusedButton, Is.EqualTo("Row2"));
+            Assert.That(RowText(2, "ActionLabel"), Is.EqualTo("BUY"));
 
-            yield return Click("PriceHeader");
-            Assert.That(LoadedRows(), Is.EqualTo(4));
+            yield return Tap(Keyboard.enterKey);
+            Assert.That(MarketGold(), Is.EqualTo("10"));
+            Assert.That(Label("LoadAmount"), Is.EqualTo("3 OF 20 T"));
+            Assert.That(RowText(2, "ActionLabel"), Is.EqualTo("SELL"));
+            yield return Tap(Keyboard.upArrowKey);
+            Assert.That(RowText(1, "WagonMark"), Is.EqualTo("NO GOLD"));
+            Assert.That(RowText(2, "WagonMark"), Is.EqualTo("LOADED"));
+
+            yield return Click("Row2");
+            Assert.That(MarketGold(), Is.EqualTo("100"));
+            Assert.That(Label("LoadAmount"), Is.EqualTo("0 OF 20 T"));
+        }
+
+        [UnityTest]
+        public IEnumerator Prices_AreMarkedLowAndHigh()
+        {
+            yield return OpenMarket(CreateExpedition(WagonKind.Cargo));
+            Assert.That(RowText(3, "Price"), Is.EqualTo("84"));
+            Assert.That(RowText(3, "PriceLevel"), Is.EqualTo("HIGH"));
+            Assert.That(RowText(10, "Name"), Is.EqualTo("SALT"));
+            Assert.That(RowText(10, "PriceLevel"), Is.EqualTo("LOW"));
+            Assert.That(RowText(1, "PriceLevel"), Is.Null);
+        }
+
+        [UnityTest]
+        public IEnumerator AutoLoadThenSellAll_FillsAndEmptiesTheWagon()
+        {
+            yield return OpenMarket(CreateExpeditionWith(400, WagonKind.Armored, WagonKind.Cargo));
+            Assert.That(InScene<MenuButton>("SellAllButton").interactable, Is.False);
+            yield return Click("AutoLoadButton");
+            Assert.That(Label("LoadAmount"), Is.EqualTo("20 OF 20 T"));
+            Assert.That(InScene<MenuButton>("AutoLoadButton").interactable, Is.False);
+            Assert.That(FocusedButton, Is.EqualTo("BackButton"));
+
+            yield return Click("SellAllButton");
+            Assert.That(MarketGold(), Is.EqualTo("400"));
+            Assert.That(FocusedButton, Is.EqualTo("AutoLoadButton"));
+            yield return Tap(Keyboard.escapeKey);
+            yield return Settle();
+            Assert.That(Label("CARGOValue"), Is.EqualTo("0 OF 20 T"));
         }
 
         [UnityTest]
         public IEnumerator AutoArrange_MovesTheRealWagonsHeaviestFirst()
         {
-            yield return OpenMarket(cargoWagons: 1, armoredWagons: 1);
-            Assert.That(FirstWagonName(), Is.EqualTo("Wagon_Armored"));
-            yield return Tap(Keyboard.enterKey);
-            yield return Tap(Keyboard.downArrowKey);
-            yield return Tap(Keyboard.enterKey);
-            Assert.That(FirstWagonName(), Is.EqualTo("Wagon_Cargo"));
-
-            yield return Tap(Keyboard.escapeKey);
-            yield return Settle();
-            yield return Tap(Keyboard.mKey);
-            Assert.That(Label("LoadAmount"), Is.EqualTo("17 OF 20 T"));
+            yield return OpenMarket(CreateExpeditionWith(400, WagonKind.Armored, WagonKind.Cargo));
+            Assert.That(WagonPlace("Wagon_Armored"), Is.GreaterThan(WagonPlace("Wagon_Cargo")));
+            yield return Click("AutoLoadButton");
+            yield return Click("AutoArrangeButton");
+            Assert.That(Expedition.Train.WagonAt(0).Kind, Is.EqualTo(WagonKind.Cargo));
+            Assert.That(WagonPlace("Wagon_Cargo"), Is.GreaterThan(WagonPlace("Wagon_Armored")));
+            Assert.That(LabelIn(InScene<WagonRowView>("Wagon1"), "Weight"), Is.EqualTo("32 T"));
         }
 
         [UnityTest]
         public IEnumerator EmptyTrain_DisablesTheWagonButtons()
         {
-            yield return OpenMarket(cargoWagons: 0, armoredWagons: 0);
-            Assert.That(InScene<MenuButton>("AutoLoadButton").interactable, Is.False);
-            Assert.That(InScene<MenuButton>("AutoArrangeButton").interactable, Is.False);
+            Expedition train = CreateExpedition();
+            yield return OpenMarket(train);
+            foreach (string button in new[] { "SellAllButton", "AutoLoadButton", "AutoArrangeButton" })
+                Assert.That(InScene<MenuButton>(button).interactable, Is.False);
             Assert.That(Label("LoadAmount"), Is.EqualTo("NO CARGO WAGON"));
-            Assert.That(FocusedButton, Is.EqualTo("PriceHeader"));
+            Assert.That(RowText(1, "WagonMark"), Is.EqualTo("NO ROOM"));
 
-            yield return Click("AutoLoadButton");
-            Assert.That(FocusedButton, Is.EqualTo("PriceHeader"));
+            yield return Tap(Keyboard.enterKey);
+            Assert.That(train.Gold, Is.EqualTo(DefaultGold));
             yield return Tap(Keyboard.rightArrowKey);
-            yield return Tap(Keyboard.rightArrowKey);
-            yield return Tap(Keyboard.rightArrowKey);
-            Assert.That(FocusedButton, Is.EqualTo("LeaderboardButton"));
-            yield return Tap(Keyboard.upArrowKey);
             Assert.That(FocusedButton, Is.EqualTo("LeaderboardButton"));
         }
 
         [UnityTest]
-        public IEnumerator Leaderboard_ScrollsToBothEndsAndReturnsToTheMarket()
+        public IEnumerator Leaderboard_OpensAtThePlayerAndScrollsToBothEnds()
         {
-            yield return OpenMarket(cargoWagons: 1, armoredWagons: 0);
+            yield return OpenMarket(CreateExpedition(WagonKind.Cargo));
             yield return Click("LeaderboardButton");
             yield return Settle();
             Assert.That(InScene<UIScreen>(Market).IsVisible, Is.False);
             Assert.That(FocusedButton, Is.EqualTo("LeaderboardBackButton"));
-            Assert.That(TopRank(), Is.EqualTo("1"));
             Assert.That(PlayerRows(), Is.EqualTo(1));
 
             RowScrollbar scrollbar = InScene<LeaderboardView>().GetComponentInChildren<RowScrollbar>();
+            yield return DragTo(scrollbar, 1f);
+            Assert.That(TopRank(), Is.EqualTo("1"));
             yield return Tap(Keyboard.downArrowKey);
             Assert.That(TopRank(), Is.EqualTo("2"));
             Set(Mouse.scroll, new Vector2(0f, -120f));
@@ -141,15 +154,10 @@ namespace Game.Tests
             Assert.That(InScene<GamePause>().IsPaused, Is.True);
         }
 
-        private TrainFollowView Train => Locomotive.GetComponent<TrainFollowView>();
-
-        private IEnumerator OpenMarket(int cargoWagons, int armoredWagons)
+        private IEnumerator OpenMarket(Expedition expedition)
         {
-            var wagons = new WagonKind[armoredWagons + cargoWagons];
-            for (int i = 0; i < armoredWagons; i++)
-                wagons[i] = WagonKind.Armored;
-            yield return LoadWorld(wagons);
-            yield return Tap(Keyboard.mKey);
+            yield return LoadStation(expedition);
+            yield return Click("MarketButton");
             yield return Settle();
         }
 
@@ -168,50 +176,31 @@ namespace Game.Tests
             yield return null;
         }
 
-        private string FirstWagonName()
+        private static float WagonPlace(string prefab)
         {
-            return IsNextToLocomotive("Wagon_Cargo") ? "Wagon_Cargo" : "Wagon_Armored";
+            Transform train = InScene<ParkedTrainView>().transform;
+            return train.InverseTransformPoint(InScene<Transform>(prefab + "(Clone)").position).z;
         }
 
-        private bool IsNextToLocomotive(string prefab)
-        {
-            Transform wagon = InScene<Transform>(prefab + "(Clone)");
-            return Vector3.Distance(Locomotive.transform.position, wagon.position) < 3f;
-        }
+        private static string MarketGold() => LabelIn(InScene<UIScreen>(Market), "GOLDValue");
 
-        private static TMP_Text LabelIn(Component row, string objectName)
-        {
-            foreach (TMP_Text label in row.GetComponentsInChildren<TMP_Text>(true))
-                if (label.name == objectName)
-                    return label;
-            return null;
-        }
+        private static string RowText(int row, string label) => LabelIn(InScene<CargoRowView>("Row" + row), label);
 
-        private static string TopRank() => LabelIn(InScene<TraderRowView>("Row1"), "Rank").text;
+        private static string TopRank() => LabelIn(InScene<TraderRowView>("Row1"), "Rank");
 
         private static int PlayerRows()
         {
             int count = 0;
             foreach (TraderRowView row in InScene<LeaderboardView>().GetComponentsInChildren<TraderRowView>())
-                if (LabelIn(row, "PlayerMark").enabled)
-                    count++;
-            return count;
-        }
-
-        private static int LoadedRows()
-        {
-            int count = 0;
-            foreach (CargoRowView row in InScene<MarketTableView>().GetComponentsInChildren<CargoRowView>())
-                if (LabelIn(row, "LoadedMark").enabled)
+                if (LabelIn(row, "PlayerMark") != null)
                     count++;
             return count;
         }
 
         private static void AssertFirstRows(params string[] names)
         {
-            CargoRowView[] rows = InScene<MarketTableView>().GetComponentsInChildren<CargoRowView>();
             for (int i = 0; i < names.Length; i++)
-                Assert.That(LabelIn(rows[i], "Name").text, Is.EqualTo(names[i]));
+                Assert.That(RowText(i + 1, "Name"), Is.EqualTo(names[i]));
         }
     }
 }

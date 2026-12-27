@@ -19,6 +19,7 @@ namespace Game.Tests
         protected const int SaltJunction = 0;
         protected const int IronGate = 2;
         protected const int EastPort = 7;
+        protected const int DefaultGold = 100;
         private const string BalancePath = "Assets/_Project/Data/Balance.asset";
 
         protected Keyboard Keyboard { get; private set; }
@@ -57,10 +58,14 @@ namespace Game.Tests
             SceneManager.sceneLoaded -= BeginScene;
         }
 
-        protected static Expedition CreateExpedition(params WagonKind[] wagons)
+        protected static Expedition CreateExpedition(params WagonKind[] wagons) =>
+            CreateExpeditionWith(DefaultGold, wagons);
+
+        protected static Expedition CreateExpeditionWith(int gold, params WagonKind[] wagons)
         {
             BalanceDefinition balance = UnityEngine.Object.Instantiate(Balance);
             var data = new SerializedObject(balance);
+            data.FindProperty("startGold").intValue = gold;
             SerializedProperty startWagons = data.FindProperty("startWagons");
             startWagons.arraySize = wagons.Length;
             for (int i = 0; i < wagons.Length; i++)

@@ -24,6 +24,9 @@ namespace Game.Simulation
 
         public StationId City { get; private set; }
         public int Gold { get; private set; }
+        public int Profit { get; private set; }
+        public int TrackTiles { get; internal set; }
+        public int Boilers { get; internal set; }
         public Weather Weather { get; }
         public StormSchedule Storms { get; }
         public FastestRoute Route { get; }
@@ -66,10 +69,18 @@ namespace Game.Simulation
             int wagonsLost = Train.WagonCount - keptWagons.Count;
             Train.Keep(keptWagons);
             LastArrival = Train.LetTravellersOff(FareTo(Journey.Destination), _fares.VipMultiplier, wagonsLost);
-            Gold += LastArrival.Income;
+            Trade(LastArrival.Income);
             City = Journey.Destination;
             Journey = null;
             HasArrived = true;
         }
+
+        internal void Trade(int income)
+        {
+            Gold += income;
+            Profit += income;
+        }
+
+        internal void Spend(int price) => Gold -= price;
     }
 }

@@ -30,6 +30,7 @@ namespace Game.Runtime
         {
             if (_expedition == null)
                 Begin(CreateFirstJourney());
+            locomotive.PowerFactor = balance.SpeedFactorOf(_expedition);
             locomotive.StartFrom(departureDistance);
             for (int i = 0; i < _expedition.Train.WagonCount; i++)
                 AttachWagon(balance.WagonOf(_expedition.Train.WagonAt(i).Kind));

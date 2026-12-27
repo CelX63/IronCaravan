@@ -23,5 +23,6 @@ MonoBehaviour:
   farePerMinute: 1
   vipMultiplier: 5
   metersPerMinute: 12
+  boilerSpeedBonus: 0.25
   cargoWagon: {fileID: 11400000, guid: 3ce55961de45a484687aaf936ae2df5d, type: 2}
   armoredWagon: {fileID: 11400000, guid: 1910978b9baaa7848bfd780de449b4b9, type: 2}

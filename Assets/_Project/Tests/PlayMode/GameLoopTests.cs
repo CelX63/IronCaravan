@@ -85,10 +85,44 @@ namespace Game.Tests
         }
 
         [UnityTest]
-        public IEnumerator StationWithoutAPassengerWagon_GetsOne()
+        public IEnumerator Boiler_MakesTheTrainFaster()
         {
-            yield return LoadStation(WagonKind.Cargo);
-            Assert.That(Expedition.Train.SeatCount, Is.GreaterThan(0));
+            yield return LoadWorld();
+            Assert.That(Locomotive.PowerFactor, Is.EqualTo(1f));
+
+            Expedition expedition = CreateExpeditionWith(300);
+            yield return LoadStation(expedition);
+            yield return Click("WorkshopButton");
+            yield return Settle();
+            yield return Click("BuyBoiler");
+            expedition.PlanRouteTo(new StationId(IronGate));
+            expedition.Depart();
+            yield return LoadGameScene(SceneNames.World);
+            yield return null;
+            Assert.That(InScene<LocomotiveController>().PowerFactor, Is.EqualTo(1.25f));
+        }
+
+        [UnityTest]
+        public IEnumerator BoughtGoods_AreSoldInTheNextCity()
+        {
+            yield return LoadScene(SceneNames.Boot);
+            yield return Tap(Keyboard.enterKey);
+            yield return WaitForScene(SceneNames.Station);
+            yield return Click("MarketButton");
+            yield return Settle();
+            yield return Click("AutoLoadButton");
+            yield return Tap(Keyboard.escapeKey);
+            yield return Settle();
+
+            yield return TravelTo("IRON GATE");
+            yield return Tap(Keyboard.enterKey);
+            yield return Settle();
+            yield return Click("MarketButton");
+            yield return Settle();
+            yield return Click("SellAllButton");
+            yield return Tap(Keyboard.escapeKey);
+            yield return Settle();
+            Assert.That(Label("GOLDValue"), Is.EqualTo("139"));
         }
 
         [UnityTest]

@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using Game.Runtime;
 using NUnit.Framework;
+using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
@@ -38,6 +39,28 @@ namespace Game.Tests
             Assert.That(Vector3.Distance(Locomotive.transform.position, locomotive), Is.LessThan(Tolerance));
             for (int i = 0; i < wagons.Length; i++)
                 Assert.That(Vector3.Distance(wagons[i].position, places[i]), Is.LessThan(Tolerance));
+        }
+
+        [UnityTest]
+        public IEnumerator RewindHint_ShowsOnlyWhileTheWagonsCanReturn()
+        {
+            yield return LoadTrain();
+            yield return new WaitForSeconds(0.5f);
+            Assert.That(IsHintVisible(), Is.False);
+            Assert.That(Train.TryCut(wagonsKept: 1), Is.True);
+            yield return new WaitForSeconds(0.3f);
+            Assert.That(IsHintVisible(), Is.True);
+            yield return Rewind(0.6f);
+            yield return new WaitForFixedUpdate();
+            yield return null;
+            Assert.That(Train.IsWhole, Is.True);
+            Assert.That(IsHintVisible(), Is.False);
+
+            Assert.That(Train.TryCut(wagonsKept: 1), Is.True);
+            Time.timeScale = 4f;
+            yield return new WaitForSeconds(11f);
+            Time.timeScale = 1f;
+            Assert.That(IsHintVisible(), Is.False);
         }
 
         [UnityTest]
@@ -120,6 +143,15 @@ namespace Game.Tests
             yield return new WaitForSeconds(seconds);
             Release(Keyboard.qKey);
             yield return null;
+        }
+
+        private static bool IsHintVisible()
+        {
+            foreach (GameObject root in SceneManager.GetActiveScene().GetRootGameObjects())
+                foreach (TMP_Text label in root.GetComponentsInChildren<TMP_Text>())
+                    if (label.name == "HintText")
+                        return true;
+            return false;
         }
 
         private static Transform[] FindWagons()

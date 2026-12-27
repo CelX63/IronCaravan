@@ -13,7 +13,6 @@ MonoBehaviour:
   m_Name: TraderRoster
   m_EditorClassIdentifier: Game.Runtime::Game.Runtime.TraderRoster
   playerName: NEVRA
-  playerProfit: 9992
   firstNames:
   - AYLIN
   - KEMAL

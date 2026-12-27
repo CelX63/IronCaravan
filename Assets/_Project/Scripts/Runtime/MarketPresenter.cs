@@ -1,67 +1,56 @@
-using Game.Collections;
+using System;
 using Game.Simulation;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 namespace Game.Runtime
 {
     public sealed class MarketPresenter : MonoBehaviour
     {
-        [Header("Screen")]
         [SerializeField] private UIScreen marketScreen;
         [SerializeField] private MarketTableView table;
-        [SerializeField] private CargoLoadView cargoLoad;
+        [SerializeField] private MarketSummaryView summary;
         [SerializeField] private TrainOrderView trainOrder;
         [SerializeField] private MarketActionsView actions;
-
-        [Header("World")]
         [SerializeField] private GameScreens screens;
-        [SerializeField] private TrainFollowView train;
-        [SerializeField] private TrackEditorMode editorMode;
-        [SerializeField] private InputActionReference openAction;
 
-        [Header("Data")]
-        [SerializeField] private CargoDefinition[] goods;
-
-        private readonly LoadedCargo _cargo = new();
-        private MarketBoard _board;
+        private Market _market;
         private MarketColumn _column = MarketColumn.Price;
         private bool _isDescending = true;
 
-        private void Awake()
-        {
-            _board = new MarketBoard(goods.Length);
-            foreach (CargoDefinition item in goods)
-                _board.Add(item.CreateItem());
-            _board.SortBy(_column, _isDescending);
-        }
+        public event Action TrainChanged;
 
         private void OnEnable()
         {
-            openAction.action.performed += OpenMarket;
-            openAction.action.Enable();
             table.SortRequested += Sort;
-            actions.AutoLoadRequested += LoadWagon;
+            table.TradeRequested += Trade;
+            actions.SellAllRequested += SellAll;
+            actions.AutoLoadRequested += LoadTrain;
             actions.AutoArrangeRequested += ArrangeTrain;
             actions.BackRequested += screens.Back;
         }
 
         private void OnDisable()
         {
-            openAction.action.performed -= OpenMarket;
-            openAction.action.Disable();
             table.SortRequested -= Sort;
-            actions.AutoLoadRequested -= LoadWagon;
+            table.TradeRequested -= Trade;
+            actions.SellAllRequested -= SellAll;
+            actions.AutoLoadRequested -= LoadTrain;
             actions.AutoArrangeRequested -= ArrangeTrain;
             actions.BackRequested -= screens.Back;
         }
 
-        private void OpenMarket(InputAction.CallbackContext _)
+        public void Begin(Expedition expedition, PriceBook prices, string city)
         {
-            if (screens.IsOpen || editorMode.IsEditing || !train.IsWhole)
+            _market = new Market(expedition, prices);
+            _market.Board.SortBy(_column, _isDescending);
+            summary.ShowCity(city);
+        }
+
+        public void Open()
+        {
+            if (screens.IsOpen)
                 return;
-            ShowTable();
-            ShowTrain();
+            Show();
             screens.Open(marketScreen);
         }
 
@@ -69,40 +58,47 @@ namespace Game.Runtime
         {
             _isDescending = column != _column || !_isDescending;
             _column = column;
-            _board.SortBy(_column, _isDescending);
-            ShowTable();
+            _market.Board.SortBy(_column, _isDescending);
+            Show();
         }
 
-        private void LoadWagon()
+        private void Trade(CargoItem item)
         {
-            DLNode<WagonState> wagon = train.FindCargoWagon();
-            _cargo.Fill(_board, train.DefinitionOf(wagon.Value).Capacity);
-            train.Load(wagon, _cargo.Weight);
-            ShowTable();
-            ShowTrain();
+            if (_market.TryTrade(item))
+                ShowChange();
+        }
+
+        private void SellAll()
+        {
+            _market.SellAll();
+            ShowChange();
+        }
+
+        private void LoadTrain()
+        {
+            _market.AutoLoad();
+            ShowChange();
         }
 
         private void ArrangeTrain()
         {
-            train.AutoArrange();
-            ShowTrain();
+            TrainArranger.PutHeavyWagonsFirst(_market.Train);
+            ShowChange();
         }
 
-        private void ShowTable()
+        private void ShowChange()
+        {
+            Show();
+            TrainChanged?.Invoke();
+        }
+
+        private void Show()
         {
             table.ShowOrder(_column, _isDescending);
-            table.Show(_board, _cargo);
-        }
-
-        private void ShowTrain()
-        {
-            DLNode<WagonState> wagon = train.FindCargoWagon();
-            if (wagon == null)
-                cargoLoad.ShowNoWagon();
-            else
-                cargoLoad.Show(wagon.Value.Load, train.DefinitionOf(wagon.Value).Capacity);
-            trainOrder.Show(train);
-            actions.SetAvailable(wagon != null, train.WagonCount > 1);
+            table.Show(_market);
+            summary.Show(_market);
+            trainOrder.Show(_market.Train);
+            actions.SetAvailable(_market.Train.LoadWeight > 0f, _market.CanAutoLoad, _market.Train.WagonCount > 1);
         }
     }
 }

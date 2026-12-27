@@ -22,6 +22,7 @@ namespace Game.Runtime
 
         [Header("Journey")]
         [SerializeField, Min(1f)] private float metersPerMinute = 12f;
+        [SerializeField, Min(0f)] private float boilerSpeedBonus = 0.25f;
 
         [Header("Wagons")]
         [SerializeField] private WagonDefinition cargoWagon;
@@ -32,8 +33,10 @@ namespace Game.Runtime
 
         public WagonDefinition WagonOf(WagonKind kind) => kind == WagonKind.Armored ? armoredWagon : cargoWagon;
 
-        public void AddWagonTo(Expedition expedition, WagonKind kind) =>
-            expedition.Train.AddWagon(kind, WagonOf(kind).Capacity);
+        private void AddWagonTo(Expedition expedition, WagonKind kind) =>
+            expedition.Train.AddWagon(kind, WagonOf(kind).Capacity, WagonOf(kind).Mass);
+
+        public float SpeedFactorOf(Expedition expedition) => 1f + expedition.Boilers * boilerSpeedBonus;
 
         public Expedition CreateExpedition()
         {

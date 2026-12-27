@@ -23,6 +23,7 @@ namespace Game.Runtime
         public float Speed => _speed;
         public bool IsHeld { get; set; }
         public float TravelTimeFactor { get; set; } = 1f;
+        public float PowerFactor { get; set; } = 1f;
 
         private void Awake() => _splineAnimate = GetComponent<SplineAnimate>();
 
@@ -55,7 +56,7 @@ namespace Game.Runtime
         private void UpdateSpeed()
         {
             float throttle = moveAction.action.ReadValue<Vector2>().y;
-            float targetSpeed = throttle * maxSpeed / TravelTimeFactor;
+            float targetSpeed = throttle * maxSpeed * PowerFactor / TravelTimeFactor;
             _speed = Mathf.MoveTowards(_speed, targetSpeed, acceleration * Time.deltaTime);
         }
 

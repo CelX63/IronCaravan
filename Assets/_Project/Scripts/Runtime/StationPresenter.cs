@@ -8,6 +8,7 @@ namespace Game.Runtime
     {
         [Header("Station")]
         [SerializeField] private BalanceDefinition balance;
+        [SerializeField] private MarketDefinition goods;
         [SerializeField] private PlatformView platform;
         [SerializeField] private ParkedTrainView parkedTrain;
 
@@ -18,6 +19,9 @@ namespace Game.Runtime
         [SerializeField] private UIScreen arrivalScreen;
         [SerializeField] private ArrivalView arrival;
         [SerializeField] private RouteMapPresenter routeMap;
+        [SerializeField] private MarketPresenter market;
+        [SerializeField] private LeaderboardPresenter leaderboard;
+        [SerializeField] private WorkshopPresenter workshop;
 
         private Expedition _expedition;
 
@@ -28,6 +32,10 @@ namespace Game.Runtime
         private void OnEnable()
         {
             panel.BoardRequested += BoardNextPassenger;
+            panel.MarketRequested += market.Open;
+            panel.WorkshopRequested += workshop.Open;
+            market.TrainChanged += ShowTrain;
+            workshop.TrainChanged += ShowTrain;
             panel.DepartRequested += routeMap.Open;
             panel.PauseRequested += screens.OpenPause;
             arrival.EnterRequested += EnterStation;
@@ -38,13 +46,9 @@ namespace Game.Runtime
         {
             if (_expedition == null)
                 Begin(balance.CreateExpedition());
-            if (_expedition.Train.SeatCount == 0)
-                balance.AddWagonTo(_expedition, WagonKind.Armored);
-            routeMap.Begin(_expedition);
-            parkedTrain.Show(_expedition);
             string city = balance.Map.StationName(_expedition.City.Index);
-            panel.ShowCity(city);
-            panel.Show(_expedition);
+            PrepareScreens(city);
+            ShowTrain();
             if (_expedition.HasArrived)
                 ShowArrival(city);
             else
@@ -56,10 +60,30 @@ namespace Game.Runtime
         private void OnDisable()
         {
             panel.BoardRequested -= BoardNextPassenger;
+            panel.MarketRequested -= market.Open;
+            panel.WorkshopRequested -= workshop.Open;
+            market.TrainChanged -= ShowTrain;
+            workshop.TrainChanged -= ShowTrain;
             panel.DepartRequested -= routeMap.Open;
             panel.PauseRequested -= screens.OpenPause;
             arrival.EnterRequested -= EnterStation;
             routeMap.DepartRequested -= Depart;
+        }
+
+        private void PrepareScreens(string city)
+        {
+            PriceBook prices = goods.CreatePrices();
+            market.Begin(_expedition, prices, city);
+            workshop.Begin(_expedition, prices);
+            leaderboard.Begin(_expedition);
+            routeMap.Begin(_expedition);
+            panel.ShowCity(city);
+        }
+
+        private void ShowTrain()
+        {
+            parkedTrain.Show(_expedition);
+            panel.Show(_expedition);
         }
 
         private void ShowArrival(string city)
