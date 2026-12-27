@@ -15,16 +15,19 @@ namespace Game.Runtime
         private Workshop _workshop;
 
         public event Action TrainChanged;
+        public event Action CanyonRequested;
 
         private void OnEnable()
         {
             view.BuyRequested += Buy;
+            view.CanyonRequested += RequestCanyon;
             view.BackRequested += screens.Back;
         }
 
         private void OnDisable()
         {
             view.BuyRequested -= Buy;
+            view.CanyonRequested -= RequestCanyon;
             view.BackRequested -= screens.Back;
         }
 
@@ -46,6 +49,8 @@ namespace Game.Runtime
             Show();
             TrainChanged?.Invoke();
         }
+
+        private void RequestCanyon() => CanyonRequested?.Invoke();
 
         private void Show()
         {

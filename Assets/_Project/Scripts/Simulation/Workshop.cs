@@ -14,6 +14,8 @@ namespace Game.Simulation
         }
 
         public int Gold => _expedition.Gold;
+        public bool IsCanyonOpen => _expedition.IsCanyonOpen;
+
         public ExpeditionTrain Train => _expedition.Train;
 
         private bool CannotEarn =>

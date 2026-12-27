@@ -1,6 +1,5 @@
 using System.Collections;
 using Game.Runtime;
-using Game.Simulation;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -9,9 +8,6 @@ namespace Game.Tests
 {
     public sealed class PauseTests : MenuTestFixture
     {
-        private static readonly GridCell FirstCell = new(0, 1);
-        private static readonly GridCell SecondCell = new(1, 1);
-
         [UnityTest]
         public IEnumerator Esc_StopsTheTrainAndResumesIt()
         {
@@ -41,7 +37,6 @@ namespace Game.Tests
             TrainFollowView train = InScene<TrainFollowView>("Locomotive");
             int wagons = train.WagonCount;
             yield return Tap(Keyboard.escapeKey);
-            yield return Tap(Keyboard.tKey);
             foreach (UnityEngine.InputSystem.Controls.KeyControl key in Keyboard.allKeys)
                 if (key != null && IsGameKey(key.name))
                     yield return Tap(key);
@@ -49,31 +44,6 @@ namespace Game.Tests
             Assert.That(InScene<TrackEditorMode>().IsEditing, Is.False);
             Assert.That(train.WagonCount, Is.EqualTo(wagons));
             Assert.That(InScene<GamePause>().IsPaused, Is.True);
-        }
-
-        [UnityTest]
-        public IEnumerator Pause_KeepsTheEditorAndItsHistory()
-        {
-            yield return LoadWorld();
-            yield return Tap(Keyboard.tKey);
-            TrackEditorView editor = InScene<TrackEditorView>();
-            yield return ClickCell(editor, FirstCell);
-            Assert.That(editor.TrackAt(FirstCell), Is.EqualTo(TrackSides.EastWest));
-
-            yield return Tap(Keyboard.escapeKey);
-            yield return Settle();
-            yield return ClickCell(editor, SecondCell);
-            Assert.That(editor.TrackAt(SecondCell), Is.EqualTo(TrackSides.None));
-            yield return Click("ResumeButton");
-            yield return Settle();
-
-            Assert.That(InScene<TrackEditorMode>().IsEditing, Is.True);
-            Assert.That(editor.enabled, Is.True);
-            Assert.That(Locomotive.enabled, Is.False);
-            Press(Keyboard.leftCtrlKey);
-            yield return Tap(Keyboard.zKey);
-            Release(Keyboard.leftCtrlKey);
-            Assert.That(editor.TrackAt(FirstCell), Is.EqualTo(TrackSides.None));
         }
 
         [UnityTest]
@@ -128,13 +98,5 @@ namespace Game.Tests
         }
 
         private static bool IsGameKey(string key) => key is "e" or "q" or "c" or "f" or "leftShift" or "r" or "z" or "y";
-
-        private IEnumerator ClickCell(TrackEditorView editor, GridCell cell)
-        {
-            Camera view = InScene<Camera>("CanyonCamera");
-            Set(Mouse.position, (Vector2)view.WorldToScreenPoint(editor.transform.TransformPoint(editor.CenterOf(cell))));
-            yield return null;
-            yield return Tap(Mouse.leftButton);
-        }
     }
 }

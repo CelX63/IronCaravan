@@ -101,5 +101,14 @@ namespace Game.Tests
             yield return Hover(button);
             yield return Tap(Mouse.leftButton);
         }
+
+        protected IEnumerator ClickStation(string station)
+        {
+            var marker = (RectTransform)InScene<StationMarker>("Station " + station).transform;
+            Set(Mouse.position, (Vector2)marker.TransformPoint(marker.rect.center));
+            yield return null;
+            yield return null;
+            yield return Tap(Mouse.leftButton);
+        }
     }
 }

@@ -153,11 +153,7 @@ namespace Game.Tests
         {
             yield return Click("DepartButton");
             yield return Settle();
-            var marker = (RectTransform)InScene<StationMarker>("Station " + city).transform;
-            Set(Mouse.position, (Vector2)marker.TransformPoint(marker.rect.center));
-            yield return null;
-            yield return null;
-            yield return Tap(Mouse.leftButton);
+            yield return ClickStation(city);
             yield return Click("RouteMapDepartButton");
             yield return WaitForScene(SceneNames.World);
 
@@ -173,6 +169,8 @@ namespace Game.Tests
         private static float LongestTrip(int from, int to)
         {
             Expedition expedition = CreateExpedition();
+            for (int line = 0; line < Balance.Map.LineCount; line++)
+                expedition.BuildTrack(line);
             float longest = 0f;
             for (int second = 0; second < 60; second++)
             {

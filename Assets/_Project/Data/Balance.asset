@@ -17,6 +17,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 0c1da8eebdd79b54490768d32e6af30a, type: 2}
   - {fileID: 11400000, guid: 82433f9d92eed0449a9abc9799e0a887, type: 2}
   - {fileID: 11400000, guid: 9e82f38e8711044449e3466375ad832c, type: 2}
+  canyon: {fileID: 11400000, guid: 1db2cfcc1581acb41a6c21f9611712e4, type: 2}
   linesWithoutTrack: 08000000090000000a000000i
   startGold: 100
   startWagons: 0100000000000000i

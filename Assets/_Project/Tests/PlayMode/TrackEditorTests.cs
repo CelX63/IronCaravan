@@ -7,14 +7,13 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
-using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.TestTools.Constraints;
 using Is = UnityEngine.TestTools.Constraints.Is;
 
 namespace Game.Tests
 {
-    public sealed class TrackEditorTests : WorldTestFixture
+    public sealed class TrackEditorTests : MenuTestFixture
     {
         private static readonly GridCell FirstCell = new(0, 1);
         private static readonly (int Column, int Row, TrackSides Track)[] Solution =
@@ -31,8 +30,6 @@ namespace Game.Tests
             TrackSides.SouthEast, TrackSides.SouthWest, TrackSides.NorthWest
         };
 
-        private Mouse _mouse;
-        private TrackEditorMode _mode;
         private TrackEditorView _editor;
         private Camera _camera;
         private TMP_Text _sign;
@@ -41,23 +38,38 @@ namespace Game.Tests
         public override void Setup()
         {
             base.Setup();
-            _mouse = InputSystem.AddDevice<Mouse>();
             _selectedTrack = TrackSides.EastWest;
         }
 
         [UnityTest]
-        public IEnumerator ToggleKey_SwitchesBetweenJourneyAndEditor()
+        public IEnumerator Journey_LeavesTheCanyonClosed()
+        {
+            yield return LoadWorld();
+            Assert.That(InScene<TrackEditorMode>().IsEditing, Is.False);
+            Assert.That(InScene<Camera>("CanyonCamera").isActiveAndEnabled, Is.False);
+            Assert.That(Locomotive.enabled, Is.True);
+        }
+
+        [UnityTest]
+        public IEnumerator Canyon_StopsTheJourneyAndShowsItsOwnCamera()
         {
             yield return OpenEditor();
-            Assert.That(_mode.IsEditing, Is.True);
-            Assert.That(Locomotive.enabled, Is.False);
-            Assert.That(Camera.main, Is.Not.SameAs(_camera));
+            Assert.That(InScene<TrackEditorMode>().IsEditing, Is.True);
+            Assert.That(InScene<LocomotiveController>().enabled, Is.False);
+            Assert.That(InScene<GameScreens>().enabled, Is.False);
+            Assert.That(InScene<JourneyBarView>().GetComponentInChildren<Canvas>().enabled, Is.False);
+            Assert.That(Camera.main, Is.Null);
             Assert.That(_camera.isActiveAndEnabled, Is.True);
+        }
 
-            yield return Tap(Keyboard.tKey);
-            Assert.That(Locomotive.enabled, Is.True);
-            Assert.That(_editor.enabled, Is.False);
-            Assert.That(_camera.isActiveAndEnabled, Is.False);
+        [UnityTest]
+        public IEnumerator Track_RunsOutAtTheBoughtAmount()
+        {
+            yield return OpenEditor(tiles: 1);
+            yield return Lay(FirstCell, TrackSides.EastWest);
+            Assert.That(_editor.TrackLeft, Is.EqualTo(0));
+            yield return Lay(new GridCell(1, 1), TrackSides.EastWest);
+            Assert.That(_editor.TrackAt(new GridCell(1, 1)), Is.EqualTo(TrackSides.None));
         }
 
         [UnityTest]
@@ -69,7 +81,7 @@ namespace Game.Tests
             Assert.That(_editor.TrackAt(FirstCell), Is.EqualTo(TrackSides.NorthEast));
             Assert.That(_editor.TrackLeft, Is.EqualTo(limit - 1));
 
-            yield return Tap(_mouse.rightButton);
+            yield return Tap(Mouse.rightButton);
             Assert.That(_editor.TrackAt(FirstCell), Is.EqualTo(TrackSides.None));
             Assert.That(_editor.TrackLeft, Is.EqualTo(limit));
         }
@@ -89,22 +101,21 @@ namespace Game.Tests
         }
 
         [UnityTest]
-        public IEnumerator Canyon_IsSolvedWithTheGivenTrack()
+        public IEnumerator Canyon_IsSolvedWithTheGivenTrackAndStaysBuilt()
         {
             yield return OpenEditor();
-            string brokenLine = _sign.text;
             foreach ((int column, int row, TrackSides track) in Solution)
             {
-                Assert.That(_editor.IsRouteOpen, Is.False);
+                Assert.That(Expedition.IsCanyonOpen, Is.False);
+                Assert.That(_sign.text, Does.StartWith("TRACK LEFT"));
                 yield return Lay(new GridCell(column, row), track);
             }
             Assert.That(_editor.TrackLeft, Is.EqualTo(0));
-            Assert.That(_editor.IsRouteOpen, Is.True);
-            Assert.That(_sign.text, Is.Not.EqualTo(brokenLine));
+            Assert.That(Expedition.IsCanyonOpen, Is.True);
+            Assert.That(_sign.text, Does.StartWith("LINE CONNECTED"));
 
-            foreach ((int _, int _, TrackSides _) in Solution)
-                yield return TapWithCtrl(Keyboard.zKey);
-            Assert.That(_sign.text, Is.EqualTo(brokenLine));
+            yield return TapWithCtrl(Keyboard.zKey);
+            Assert.That(_editor.IsRouteOpen, Is.True);
         }
 
         [UnityTest]
@@ -119,20 +130,14 @@ namespace Game.Tests
             Assert.That(() => runUpdate(), Is.Not.AllocatingGCMemory());
         }
 
-        private IEnumerator OpenEditor()
+        private IEnumerator OpenEditor(int tiles = 13)
         {
-            yield return LoadWorld();
-            foreach (GameObject root in SceneManager.GetActiveScene().GetRootGameObjects())
-            {
-                if (root.TryGetComponent(out TrackEditorMode mode))
-                    _mode = mode;
-                if (root.GetComponentInChildren<TrackEditorView>() is not { } editor)
-                    continue;
-                _editor = editor;
-                _camera = root.GetComponentInChildren<Camera>();
-                _sign = root.GetComponentInChildren<TMP_Text>();
-            }
-            yield return Tap(Keyboard.tKey);
+            Expedition = CreateExpeditionAtCanyon(tiles);
+            yield return LoadGameScene(SceneNames.World);
+            _editor = InScene<TrackEditorView>();
+            _camera = InScene<Camera>("CanyonCamera");
+            _sign = InScene<CanyonSignView>().GetComponentInChildren<TMP_Text>();
+            yield return null;
         }
 
         private IEnumerator Lay(GridCell cell, TrackSides track)
@@ -143,13 +148,13 @@ namespace Game.Tests
                 yield return Tap(Keyboard.rKey);
                 _selectedTrack = TurnOrder[(Array.IndexOf(TurnOrder, _selectedTrack) + 1) % TurnOrder.Length];
             }
-            yield return Tap(_mouse.leftButton);
+            yield return Tap(Mouse.leftButton);
         }
 
         private void PointAt(GridCell cell)
         {
             Vector3 center = _editor.transform.TransformPoint(_editor.CenterOf(cell));
-            Set(_mouse.position, (Vector2)_camera.WorldToScreenPoint(center));
+            Set(Mouse.position, (Vector2)_camera.WorldToScreenPoint(center));
         }
 
         private IEnumerator TapWithCtrl(ButtonControl key)

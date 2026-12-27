@@ -142,15 +142,6 @@ namespace Game.Tests
             Assert.That(InScene<GamePause>().IsPaused, Is.False);
         }
 
-        private IEnumerator ClickStation(string station)
-        {
-            var marker = (RectTransform)InScene<StationMarker>("Station " + station).transform;
-            Set(Mouse.position, (Vector2)marker.TransformPoint(marker.rect.center));
-            yield return null;
-            yield return null;
-            yield return Tap(Mouse.leftButton);
-        }
-
         private IEnumerator AssertRouteAt(float time, string duration, params string[] stops)
         {
             Time.captureDeltaTime = FrameTime;

@@ -10,6 +10,7 @@ namespace Game.Runtime
         [Header("World")]
         [SerializeField] private RouteMapDefinition map;
         [SerializeField] private StormDefinition[] storms;
+        [SerializeField] private CanyonDefinition canyon;
         [SerializeField] private int[] linesWithoutTrack;
 
         [Header("New game")]
@@ -43,8 +44,7 @@ namespace Game.Runtime
             RouteMap routes = map.CreateMap();
             var expedition = new Expedition(routes, new FareBook(routes, farePerMinute, vipMultiplier),
                 new StationId(map.StartStation), startGold, Array.ConvertAll(storms, storm => storm.CreateStorm()));
-            foreach (int line in linesWithoutTrack)
-                expedition.RemoveTrack(line);
+            expedition.CloseLinesUntilBuilt(canyon.CreateMap(), linesWithoutTrack);
             foreach (WagonKind kind in startWagons)
                 AddWagonTo(expedition, kind);
             return expedition;

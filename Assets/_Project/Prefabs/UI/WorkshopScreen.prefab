@@ -3309,6 +3309,10 @@ MonoBehaviour:
   - {fileID: 3376323034540687661}
   gold: {fileID: 8227545897241664724}
   backButton: {fileID: 6789482624028155139}
+  canyonButton: {fileID: 7427758611847315479}
+  canyonText: {fileID: 1354813675010785916}
+  brokenLineText: BUILD IT TO REACH OLD BRIDGE
+  openLineText: OLD BRIDGE IS OPEN
 --- !u!114 &1618757527755959496
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -11521,15 +11525,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4674453812951807618, guid: be0dd078927919e4490fdcac1a9fbe7b, type: 3}
       propertyPath: m_fontColor.b
-      value: 0.16862746
+      value: 0.7764706
       objectReference: {fileID: 0}
     - target: {fileID: 4674453812951807618, guid: be0dd078927919e4490fdcac1a9fbe7b, type: 3}
       propertyPath: m_fontColor.g
-      value: 0.29411766
+      value: 0.9098039
       objectReference: {fileID: 0}
     - target: {fileID: 4674453812951807618, guid: be0dd078927919e4490fdcac1a9fbe7b, type: 3}
       propertyPath: m_fontColor.r
-      value: 0.40784314
+      value: 0.95686275
       objectReference: {fileID: 0}
     - target: {fileID: 4674453812951807618, guid: be0dd078927919e4490fdcac1a9fbe7b, type: 3}
       propertyPath: m_TextStyleHashCode
@@ -11542,10 +11546,10 @@ PrefabInstance:
     - target: {fileID: 7555220856039633425, guid: be0dd078927919e4490fdcac1a9fbe7b, type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: 21300000, guid: 1f70d5a0b79cb9040801d297a287871b, type: 3}
+      objectReference: {fileID: 21300000, guid: 88bcc8a858568f34ca2bc2411453ba7e, type: 3}
     - target: {fileID: 7555220856039633425, guid: be0dd078927919e4490fdcac1a9fbe7b, type: 3}
       propertyPath: m_RaycastTarget
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8678023344121753463, guid: be0dd078927919e4490fdcac1a9fbe7b, type: 3}
       propertyPath: m_AnchoredPosition.x
@@ -11553,7 +11557,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8688356554458693464, guid: be0dd078927919e4490fdcac1a9fbe7b, type: 3}
       propertyPath: m_Interactable
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8688356554458693464, guid: be0dd078927919e4490fdcac1a9fbe7b, type: 3}
       propertyPath: m_Navigation.m_Mode

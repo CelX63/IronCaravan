@@ -32,8 +32,8 @@ Durum: **onaylandı ve kuruldu** (2026-12-27)
 
 ## Duraklatma kuralları
 - Tren, yolcular ve telgraf durur; menü hareketi durmaz (ölçeklenmemiş zaman).
-- Sürüş, ray döşeme, geri alma ve T tuşu duraklatmada çalışmaz.
-- Devam edince aynı mod açılır: yolculuk ya da ray editörü. Ray geçmişi korunur.
+- Sürüş, Q ile geri sarma duraklatmada çalışmaz.
+- Kanyonda Esc duraklatmaz, atölyeye döner; duraklatma oradan açılır.
 - MAIN MENU ile çıkınca döşenen raylar silinir; oyunda kayıt sistemi yok.
 - Sahne değişirken zaman ölçeği 1'e döner.
 

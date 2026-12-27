@@ -33,7 +33,6 @@ namespace Game.Tests
             yield return OpenWorkshop(CreateExpeditionWith(20, WagonKind.Armored));
             Assert.That(FocusedButton, Is.EqualTo("WorkshopBackButton"));
             Assert.That(RowText("Boiler", "BlockedMark"), Is.EqualTo("NO GOLD"));
-            Assert.That(InScene<MenuButton>("CanyonButton").interactable, Is.False);
 
             yield return Tap(Keyboard.leftArrowKey);
             Assert.That(FocusedButton, Is.EqualTo("BuyTrack"));

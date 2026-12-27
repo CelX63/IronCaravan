@@ -284,6 +284,7 @@ MonoBehaviour:
   stormClock: {fileID: 254052566}
   screens: {fileID: 2059024539}
   bar: {fileID: 625458264}
+  canyon: {fileID: 505935676}
   balance: {fileID: 11400000, guid: a479417c383271944a1e68e374c2b98c, type: 2}
 --- !u!4 &435682630
 Transform:
@@ -483,7 +484,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 28dee4d62a42bb440b4b3763a0c3dcbd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Game.Runtime::Game.Runtime.TrackEditorMode
-  toggleAction: {fileID: -1549242433845912355, guid: 9b560446a5da76949b1db21b361cd90f, type: 3}
+  backAction: {fileID: -5826086364053528197, guid: e0b020069fd0c5341928375a935676f5, type: 3}
+  editor: {fileID: 5437118473926643860}
   journeyBehaviours:
   - {fileID: 886930910}
   - {fileID: 459060242}
@@ -493,9 +495,11 @@ MonoBehaviour:
   - {fileID: 254052566}
   - {fileID: 435682629}
   - {fileID: 625458265}
+  - {fileID: 2059024539}
   editorBehaviours:
-  - {fileID: 5437118473926643860}
   - {fileID: 5437118473926643859}
+  - {fileID: 5437118473926643860}
+  - {fileID: 5437118473926643861}
 --- !u!4 &505935677
 Transform:
   m_ObjectHideFlags: 0
@@ -1148,6 +1152,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7ec24173cd91ddd4d80b1d914dd02220, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Game.Runtime::Game.Runtime.TrackEditorView
+--- !u!114 &5437118473926643861 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6749018521866528038, guid: 0674b80010fa61446b83cad2fe3b1da1, type: 3}
+  m_PrefabInstance: {fileID: 5437118473926643858}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d438a3f041919114e9b230dd3f8bd98b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game.Runtime::Game.Runtime.CanyonSignView
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

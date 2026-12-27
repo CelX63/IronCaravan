@@ -74,18 +74,6 @@ namespace Game.Tests
         }
 
         [UnityTest]
-        public IEnumerator TrackEditor_HoldsTheAttack()
-        {
-            yield return LoadTrain(wagons: 2);
-            yield return WaitUntil(() => _spawner.RiderCount > 0);
-            yield return Tap(Keyboard.tKey);
-            yield return new WaitForSeconds(20f);
-            Assert.That(Train.Caravan.IsBroken, Is.False);
-            yield return Tap(Keyboard.tKey);
-            yield return WaitUntil(() => Train.Caravan.IsBroken);
-        }
-
-        [UnityTest]
         public IEnumerator Aim_IsBlockedByAnotherWagon()
         {
             yield return LoadTrain(wagons: 2);

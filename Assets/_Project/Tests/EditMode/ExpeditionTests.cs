@@ -75,6 +75,26 @@ namespace Game.Tests
         }
 
         [Test]
+        public void ConnectingTheCanyon_OpensItsLinesOnce()
+        {
+            var canyon = new TrackMap(new[] { ".." }, 0, 0);
+            _expedition.CloseLinesUntilBuilt(canyon, new[] { FarLine });
+            _expedition.PlanRouteTo(Far);
+            Assert.That(_expedition.CanDepart, Is.False);
+            Assert.That(_expedition.TryOpenCanyon(), Is.False);
+
+            canyon.SetTrack(new GridCell(0, 0), TrackSides.EastWest);
+            Assert.That(_expedition.TryOpenCanyon(), Is.False);
+            canyon.SetTrack(new GridCell(1, 0), TrackSides.EastWest);
+            Assert.That(_expedition.TryOpenCanyon(), Is.True);
+            Assert.That(_expedition.TryOpenCanyon(), Is.False);
+            _expedition.PlanRouteTo(Far);
+            Assert.That(_expedition.IsCanyonOpen, Is.True);
+            Assert.That(_expedition.CanDepart, Is.True);
+            Assert.That(_expedition.FareTo(Far), Is.EqualTo(14));
+        }
+
+        [Test]
         public void ArrivingWithOnlyTheLocomotive_PaysNothing()
         {
             _expedition.Train.TryBoard(isVip: false);

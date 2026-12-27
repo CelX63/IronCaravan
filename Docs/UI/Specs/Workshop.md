@@ -1,6 +1,6 @@
 # Workshop
 
-Durum: **onaylandı ve kuruldu** (2026-12-28). GO TO CANYON üçüncü bölümde açılır.
+Durum: **onaylandı ve kuruldu** (2026-12-28). GO TO CANYON kanyonu açar.
 
 ## Amaç ve bağlam
 - Ne zaman görünür: `Station`da WORKSHOP seçilince. Durum: `Paused`.
@@ -13,7 +13,7 @@ Panel ortada, 1824×984 (Canvas Scaler: Expand).
 |---|---|---|
 | Sütun adları | üstten 210 | PART 96, GIVES 480, OWNED, PRICE |
 | Satırlar | 72, 258; 1230×120 | Ad, ne verdiği, adet, fiyat, BUY 150×60 |
-| Kanyon | 96, 780 | RED CANYON LINE, GO TO CANYON (pasif) |
+| Kanyon | 96, 780 | RED CANYON LINE, GO TO CANYON; hat bitince pasif, yanında OLD BRIDGE IS OPEN |
 | Altın | 1356, 204 | GOLD |
 | Tren | 1356, 276 | LOCOMOTIVE ve en çok 11 vagon, satır 39 |
 | BACK | 1356, 852 | 396×84 (Main) |
@@ -39,4 +39,5 @@ Panel ortada, 1824×984 (Canvas Scaler: Expand).
 - [x] 1920×1080 görüntüsü tasarımla örtüşüyor; 21:9 ve 4:3'te taşmıyor
 - [x] Alınan vagon listede, panelde ve sahnede görünüyor
 - [x] Vagonsuz ve altınsız oyuncu bedava vagonla devam edebiliyor
+- [x] GO TO CANYON kanyona gider, Esc bu ekrana döner
 - [x] Kazan alınınca tren %25 hızlı

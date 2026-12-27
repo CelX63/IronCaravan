@@ -14,7 +14,6 @@ namespace Game.Runtime
         };
 
         [Header("Canyon")]
-        [SerializeField] private CanyonDefinition canyon;
         [SerializeField] private Camera canyonCamera;
         [SerializeField] private TrackTileView tilePrefab;
         [SerializeField] private TrackCursorView cursor;
@@ -39,12 +38,6 @@ namespace Game.Runtime
         public bool IsRouteOpen => _map.IsRouteOpen();
 
         private TrackSides SelectedPiece => Pieces[_pieceIndex];
-
-        private void Awake()
-        {
-            _map = canyon.CreateMap();
-            CreateTiles();
-        }
 
         private void OnEnable()
         {
@@ -71,6 +64,12 @@ namespace Game.Runtime
             cursor.Hide();
         }
 
+        public void Begin(TrackMap map)
+        {
+            _map = map;
+            CreateTiles();
+        }
+
         public Vector3 CenterOf(GridCell cell) =>
             new((cell.Column + 0.5f) * cellSize, 0f, (cell.Row + 0.5f) * cellSize);
 
@@ -84,7 +83,7 @@ namespace Game.Runtime
                 var cell = new GridCell(i % _map.Columns, i / _map.Columns);
                 _tiles[i] = Instantiate(tilePrefab, transform);
                 _tiles[i].transform.localPosition = CenterOf(cell);
-                _tiles[i].Show(TrackSides.None, _map.TerrainAt(cell));
+                _tiles[i].Show(_map.TrackAt(cell), _map.TerrainAt(cell));
             }
         }
 

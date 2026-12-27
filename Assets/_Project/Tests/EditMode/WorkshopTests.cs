@@ -41,6 +41,9 @@ namespace Game.Tests
             Assert.That(_workshop.TryBuy(WorkshopPart.Boiler), Is.True);
             Assert.That(_workshop.StateOf(WorkshopPart.Boiler), Is.EqualTo(PartState.Full));
             Assert.That(_expedition.TrackTiles, Is.EqualTo(2));
+            _expedition.CloseLinesUntilBuilt(new TrackMap(new[] { "..." }, 0, 0), new int[0]);
+            _expedition.EnterCanyon();
+            Assert.That(_expedition.Canyon.TrackLeft, Is.EqualTo(2));
             Assert.That(_expedition.Boilers, Is.EqualTo(1));
             Assert.That(_expedition.Gold, Is.EqualTo(720));
         }

@@ -321,6 +321,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Game.Runtime::Game.Runtime.TrackCursorView
   allowedTile: {fileID: 204890347563418825}
   blockedTile: {fileID: 8342546769264962854}
+  cliffHeight: 0.9
 --- !u!1 &4503908260671169302
 GameObject:
   m_ObjectHideFlags: 0
@@ -420,19 +421,37 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4503908260671169302}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d438a3f041919114e9b230dd3f8bd98b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Game.Runtime::Game.Runtime.CanyonSignView
   editor: {fileID: 6777548112492162846}
   messageText: {fileID: 8976908176949636054}
-  trackLeftFormat: 'TRACK LEFT: {0}
+  secondsPerMessage: 3
+  buildingMessages:
+  - 'TRACK LEFT: {0}
 
-    LINE BROKEN. STOP.'
-  routeOpenMessage: 'LINE CONNECTED.
+    CLICK TO LAY.'
+  - 'TRACK LEFT: {0}
 
-    WELL DONE. STOP.'
+    R TURNS THE TRACK.'
+  - 'TRACK LEFT: {0}
+
+    RIGHT CLICK LIFTS.'
+  - 'TRACK LEFT: {0}
+
+    CTRL-Z TO UNDO.'
+  - 'TRACK LEFT: {0}
+
+    ESC TO GO BACK.'
+  openMessages:
+  - 'LINE CONNECTED.
+
+    OLD BRIDGE IS OPEN.'
+  - 'LINE CONNECTED.
+
+    ESC TO GO BACK.'
 --- !u!1 &4865206388481810122
 GameObject:
   m_ObjectHideFlags: 0
@@ -902,7 +921,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7ec24173cd91ddd4d80b1d914dd02220, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Game.Runtime::Game.Runtime.TrackEditorView
-  canyon: {fileID: 11400000, guid: 1db2cfcc1581acb41a6c21f9611712e4, type: 2}
   canyonCamera: {fileID: 120370066846579180}
   tilePrefab: {fileID: 8676122293112839438, guid: 21330033208b231469aebd10c29ae2a5, type: 3}
   cursor: {fileID: 5168398149973216933}

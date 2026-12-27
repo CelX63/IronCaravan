@@ -17,6 +17,7 @@ namespace Game.Runtime
         [SerializeField] private StormClock stormClock;
         [SerializeField] private GameScreens screens;
         [SerializeField] private JourneyBarView bar;
+        [SerializeField] private TrackEditorMode canyon;
         [SerializeField] private BalanceDefinition balance;
 
         private Expedition _expedition;
@@ -24,7 +25,12 @@ namespace Game.Runtime
 
         public event Action Finished;
 
-        public void Begin(Expedition expedition) => _expedition = expedition;
+        public void Begin(Expedition expedition)
+        {
+            _expedition = expedition;
+            if (expedition.IsAtCanyon)
+                VisitCanyon();
+        }
 
         private void Start()
         {
@@ -48,6 +54,16 @@ namespace Game.Runtime
             if (journey.HasArrived && !train.IsRewinding)
                 Arrive();
         }
+
+        private void OnDestroy() => canyon.Left -= LeaveCanyon;
+
+        private void VisitCanyon()
+        {
+            canyon.Left += LeaveCanyon;
+            canyon.Open(_expedition);
+        }
+
+        private void LeaveCanyon() => Finished?.Invoke();
 
         private Expedition CreateFirstJourney()
         {

@@ -36,6 +36,7 @@ namespace Game.Runtime
             panel.WorkshopRequested += workshop.Open;
             market.TrainChanged += ShowTrain;
             workshop.TrainChanged += ShowTrain;
+            workshop.CanyonRequested += VisitCanyon;
             panel.DepartRequested += routeMap.Open;
             panel.PauseRequested += screens.OpenPause;
             arrival.EnterRequested += EnterStation;
@@ -49,7 +50,9 @@ namespace Game.Runtime
             string city = balance.Map.StationName(_expedition.City.Index);
             PrepareScreens(city);
             ShowTrain();
-            if (_expedition.HasArrived)
+            if (_expedition.IsAtCanyon)
+                ReturnFromCanyon();
+            else if (_expedition.HasArrived)
                 ShowArrival(city);
             else
                 EnterStation();
@@ -64,6 +67,7 @@ namespace Game.Runtime
             panel.WorkshopRequested -= workshop.Open;
             market.TrainChanged -= ShowTrain;
             workshop.TrainChanged -= ShowTrain;
+            workshop.CanyonRequested -= VisitCanyon;
             panel.DepartRequested -= routeMap.Open;
             panel.PauseRequested -= screens.OpenPause;
             arrival.EnterRequested -= EnterStation;
@@ -92,6 +96,13 @@ namespace Game.Runtime
             screens.ShowHome(arrivalScreen);
         }
 
+        private void ReturnFromCanyon()
+        {
+            _expedition.LeaveCanyon();
+            EnterStation();
+            workshop.Open();
+        }
+
         private void EnterStation() => screens.ShowHome(panelScreen);
 
         private void BoardNextPassenger()
@@ -105,8 +116,19 @@ namespace Game.Runtime
 
         private void Depart()
         {
-            screens.CloseForGood();
             _expedition.Depart();
+            LeaveStation();
+        }
+
+        private void VisitCanyon()
+        {
+            _expedition.EnterCanyon();
+            LeaveStation();
+        }
+
+        private void LeaveStation()
+        {
+            screens.CloseForGood();
             Finished?.Invoke();
         }
     }

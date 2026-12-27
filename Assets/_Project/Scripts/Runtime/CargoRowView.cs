@@ -82,7 +82,7 @@ namespace Game.Runtime
         protected override void DoStateTransition(SelectionState state, bool instant)
         {
             base.DoStateTransition(state, instant);
-            if (!gameObject.activeInHierarchy)
+            if (!Application.isPlaying || !gameObject.activeInHierarchy)
                 return;
             _isFocused = state is SelectionState.Selected or SelectionState.Pressed;
             ShowState();

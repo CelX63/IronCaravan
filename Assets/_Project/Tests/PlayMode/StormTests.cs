@@ -61,15 +61,6 @@ namespace Game.Tests
         }
 
         [UnityTest]
-        public IEnumerator TrackEditor_HoldsTheClock()
-        {
-            yield return LoadStorm();
-            yield return Tap(Keyboard.tKey);
-            yield return new WaitForSeconds(StormStart + 5f);
-            Assert.That(_clock.IsStorming, Is.False);
-        }
-
-        [UnityTest]
         public IEnumerator Update_DoesNotAllocate()
         {
             yield return LoadStorm();

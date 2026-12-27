@@ -87,7 +87,7 @@ namespace Game.Runtime
         protected override void DoStateTransition(SelectionState state, bool instant)
         {
             base.DoStateTransition(state, instant);
-            if (!gameObject.activeInHierarchy)
+            if (face == null || !gameObject.activeInHierarchy)
                 return;
             bool isDisabled = state == SelectionState.Disabled;
             bool isPressed = state == SelectionState.Pressed;

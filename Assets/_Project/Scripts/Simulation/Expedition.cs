@@ -8,6 +8,7 @@ namespace Game.Simulation
         private readonly RouteMap _map;
         private readonly FareBook _fares;
         private readonly bool[] _hasTrack;
+        private int[] _canyonLines;
 
         public Expedition(RouteMap map, FareBook fares, StationId city, int gold, params Storm[] storms)
         {
@@ -27,6 +28,12 @@ namespace Game.Simulation
         public int Profit { get; private set; }
         public int TrackTiles { get; internal set; }
         public int Boilers { get; internal set; }
+        public TrackMap Canyon { get; private set; }
+
+        public bool IsAtCanyon { get; private set; }
+
+        public bool IsCanyonOpen { get; private set; }
+
         public Weather Weather { get; }
         public StormSchedule Storms { get; }
         public FastestRoute Route { get; }
@@ -50,6 +57,32 @@ namespace Game.Simulation
             _hasTrack[line] = true;
             Weather.CalmDown(line);
             _fares.SetTrack(line, true);
+        }
+
+        public void CloseLinesUntilBuilt(TrackMap canyon, int[] lines)
+        {
+            Canyon = canyon;
+            _canyonLines = lines;
+            foreach (int line in lines)
+                RemoveTrack(line);
+        }
+
+        public void EnterCanyon()
+        {
+            Canyon.TrackLimit = TrackTiles;
+            IsAtCanyon = true;
+        }
+
+        public void LeaveCanyon() => IsAtCanyon = false;
+
+        public bool TryOpenCanyon()
+        {
+            if (IsCanyonOpen || !Canyon.IsRouteOpen())
+                return false;
+            IsCanyonOpen = true;
+            foreach (int line in _canyonLines)
+                BuildTrack(line);
+            return true;
         }
 
         public int FareTo(StationId destination) => _fares.FareBetween(City, destination);

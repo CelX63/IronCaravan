@@ -20,7 +20,10 @@ namespace Game.Tests
         protected const int IronGate = 2;
         protected const int EastPort = 7;
         protected const int DefaultGold = 100;
+        private const int TrackPrice = 15;
         private const string BalancePath = "Assets/_Project/Data/Balance.asset";
+        private const string MarketPath = "Assets/_Project/Data/Market.asset";
+        private const string WorkshopPath = "Assets/_Project/Data/Workshop.asset";
 
         protected Keyboard Keyboard { get; private set; }
         protected LocomotiveController Locomotive { get; private set; }
@@ -72,6 +75,24 @@ namespace Game.Tests
                 startWagons.GetArrayElementAtIndex(i).intValue = (int)wagons[i];
             data.ApplyModifiedPropertiesWithoutUndo();
             return balance.CreateExpedition();
+        }
+
+        protected static Expedition CreateExpeditionWithTrack(int tiles)
+        {
+            Expedition expedition = CreateExpeditionWith(DefaultGold + tiles * TrackPrice, WagonKind.Armored);
+            var market = AssetDatabase.LoadAssetAtPath<MarketDefinition>(MarketPath);
+            var definition = AssetDatabase.LoadAssetAtPath<WorkshopDefinition>(WorkshopPath);
+            Workshop workshop = definition.CreateWorkshop(expedition, market.CreatePrices());
+            for (int i = 0; i < tiles; i++)
+                workshop.TryBuy(WorkshopPart.Track);
+            return expedition;
+        }
+
+        protected static Expedition CreateExpeditionAtCanyon(int tiles)
+        {
+            Expedition expedition = CreateExpeditionWithTrack(tiles);
+            expedition.EnterCanyon();
+            return expedition;
         }
 
         protected static WagonKind[] CargoWagons(int count) => new WagonKind[count];
