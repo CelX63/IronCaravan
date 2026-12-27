@@ -17,13 +17,21 @@ namespace Game.Runtime
             toggleAction.action.Enable();
         }
 
+        private void Start()
+        {
+            if (WorldEntry.TakeTrackEditorRequest())
+                SwitchMode();
+        }
+
         private void OnDisable()
         {
             toggleAction.action.performed -= Toggle;
             toggleAction.action.Disable();
         }
 
-        private void Toggle(InputAction.CallbackContext _)
+        private void Toggle(InputAction.CallbackContext _) => SwitchMode();
+
+        private void SwitchMode()
         {
             IsEditing = !IsEditing;
             SetEnabled(journeyBehaviours, !IsEditing);

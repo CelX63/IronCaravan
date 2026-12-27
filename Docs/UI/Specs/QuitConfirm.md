@@ -1,6 +1,6 @@
 # QuitConfirm
 
-Durum: **onay bekliyor** · Figma tasarımı onaylandı (2026-12-27)
+Durum: **onaylandı ve kuruldu** (2026-12-27)
 
 ## Amaç ve bağlam
 - Ne zaman görünür: ana menüde QUIT seçilince. Durum: `Menu`.
@@ -11,7 +11,7 @@ Durum: **onay bekliyor** · Figma tasarımı onaylandı (2026-12-27)
 ## Düzen (1920×1080)
 | Bölge | Konum | Boyut | İçerik |
 |---|---|---|---|
-| Karartma | tam ekran | esner | `#171A21`, %55; ana menüye tıklamayı engeller |
+| Karartma | tam ekran | esner | `#171A21`, Figma'da %55, Unity'de %77 (doğrusal renk uzayında aynı koyuluk); ana menüye tıklamayı engeller |
 | Panel | ekranın ortası | 780×414 | Ahşap çerçeveli kâğıt |
 | Başlık | panel üstünden 72, ortalı | 60 px yazı | QUIT GAME? |
 | Metin | panel üstünden 147, ortalı | 30 px yazı | THE CARAVAN WILL WAIT. STOP. |
@@ -47,8 +47,9 @@ Gösterilen değişken veri yok.
 - Seçili düğme renge ek olarak ok ve çerçeveyle belli olur.
 
 ## Kabul kriterleri
-- [ ] 1920×1080 ekran görüntüsü Figma ile örtüşüyor
-- [ ] 16:10, 21:9 ve 1280×720'de panel ortada, karartma tam ekran
-- [ ] BACK ve Esc ana menüye dönüyor, odak QUIT düğmesinde
-- [ ] Yalnızca QUIT oyunu kapatıyor; açılışta basılan Enter kapatmıyor
-- [ ] Menü açıkken Update'te 0 B GC
+- [x] 1920×1080 ekran görüntüsü Figma ile örtüşüyor
+- [x] 16:10, 21:9 ve 1280×720'de panel ortada, karartma tam ekran
+- [x] BACK ve Esc ana menüye dönüyor, odak QUIT düğmesinde
+- [x] Yalnızca QUIT çıkışı onaylıyor; açılışta basılan Enter kapatmıyor
+- [ ] Oyunun gerçekten kapanması derlenmiş oyunda denenecek
+- [x] Menü açıkken Update'te 0 B GC

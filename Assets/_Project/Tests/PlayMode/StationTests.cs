@@ -138,7 +138,7 @@ namespace Game.Tests
                     _platform = platform;
                 if (root.GetComponentInChildren<TelegraphFeed>() is { } telegraph)
                     _telegraph = telegraph;
-                if (root.GetComponentInChildren<TMP_Text>() is { } board)
+                if (root.GetComponentInChildren<TextMeshPro>() is { } board)
                     _board = board;
             }
             Time.timeScale = FastForward;

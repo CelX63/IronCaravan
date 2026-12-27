@@ -1,6 +1,6 @@
 # Pause
 
-Durum: **onay bekliyor** · Figma tasarımı onaylandı (2026-12-27)
+Durum: **onaylandı ve kuruldu** (2026-12-27)
 
 ## Amaç ve bağlam
 - Ne zaman görünür: `World` veya `Station` oynanırken Esc'e basınca. Durum: `Paused`.
@@ -11,7 +11,7 @@ Durum: **onay bekliyor** · Figma tasarımı onaylandı (2026-12-27)
 ## Düzen (1920×1080)
 | Bölge | Konum | Boyut | İçerik |
 |---|---|---|---|
-| Karartma | tam ekran | esner | `#171A21`, %55; arkadaki oyuna tıklamayı engeller |
+| Karartma | tam ekran | esner | `#171A21`, Figma'da %55, Unity'de %77 (doğrusal renk uzayında aynı koyuluk); arkadaki oyuna tıklamayı engeller |
 | Panel | ekranın ortası | 540×474 | Ahşap çerçeveli kâğıt |
 | Başlık | panel üstünden 72, ortalı | 90 px yazı | PAUSED |
 | Ayraç | panel üstünden 171 | 396×6, Shade | |
@@ -54,9 +54,9 @@ Gösterilen değişken veri yok.
 - Seçili düğme renge ek olarak ok ve çerçeveyle belli olur.
 
 ## Kabul kriterleri
-- [ ] 1920×1080 ekran görüntüsü Figma ile örtüşüyor
-- [ ] 16:10, 21:9 ve 1280×720'de panel ortada, karartma tam ekran
-- [ ] Esc iki sahnede de açıp kapatıyor; hızlı basmak ikinci bir ekran eklemiyor
-- [ ] Duraklatmada tren ilerlemiyor, ray döşenmiyor
-- [ ] Ray editöründen duraklatıp dönünce editör ve geri alma geçmişi aynı
-- [ ] Menü açıkken Update'te 0 B GC
+- [x] 1920×1080 ekran görüntüsü Figma ile örtüşüyor
+- [x] 16:10, 21:9 ve 1280×720'de panel ortada, karartma tam ekran
+- [x] Esc iki sahnede de açıp kapatıyor; hızlı basmak ikinci bir ekran eklemiyor
+- [x] Duraklatmada tren ilerlemiyor, ray döşenmiyor
+- [x] Ray editöründen duraklatıp dönünce editör ve geri alma geçmişi aynı
+- [x] Menü açıkken Update'te 0 B GC

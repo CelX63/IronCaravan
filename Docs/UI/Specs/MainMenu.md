@@ -1,6 +1,6 @@
 # MainMenu
 
-Durum: **onay bekliyor** · Figma tasarımı onaylandı (2026-12-27)
+Durum: **onaylandı ve kuruldu** (2026-12-27)
 
 ## Amaç ve bağlam
 - Ne zaman görünür: oyun açılınca (`Boot` sahnesi) ve duraklatmadan MAIN MENU seçilince. Durum: `Menu`.
@@ -57,8 +57,8 @@ Gösterilen değişken veri yok.
 - Seçili düğme renge ek olarak ok ve çerçeveyle belli olur.
 
 ## Kabul kriterleri
-- [ ] 1920×1080 ekran görüntüsü Figma ile örtüşüyor
-- [ ] 16:10, 21:9 ve 1280×720'de panel taşmıyor, pixeller belirgin biçimde bozulmuyor
-- [ ] Dört düğme fare ve klavyeyle tablodaki sonucu veriyor
-- [ ] Çift tıklama tek sahne yüklüyor
-- [ ] Menü açıkken Update'te 0 B GC
+- [x] 1920×1080 ekran görüntüsü Figma ile örtüşüyor
+- [x] 16:10, 21:9 ve 1280×720'de panel taşmıyor, pixeller belirgin biçimde bozulmuyor
+- [x] Dört düğme fare ve klavyeyle tablodaki sonucu veriyor
+- [x] Çift tıklama tek sahne yüklüyor
+- [x] Menü açıkken Update'te 0 B GC
